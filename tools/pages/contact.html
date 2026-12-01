@@ -1,0 +1,87 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="index.html">Home</a></li><li><span aria-current="page">Contact</span></li></ol></nav>
+    <p class="eyebrow">Contact</p>
+    <h1>Contact K. K. Impex</h1>
+    <p class="lead">{{SUMMARY}} Get a quote on WhatsApp, by phone or by email.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="taps" data-stagger>
+      <a class="tap tap--wa" href="{{WA_LINK}}" target="_blank" rel="noopener">
+        <span class="ico">{{ICON_WA}}</span>
+        <span><b>WhatsApp</b><span>{{PHONE}}</span></span>
+      </a>
+      <a class="tap" href="{{TEL}}">
+        <span class="ico">{{ICON_PHONE}}</span>
+        <span><b>Call</b><span>{{PHONE}}</span></span>
+      </a>
+      <a class="tap" href="mailto:{{EMAIL}}">
+        <span class="ico">{{ICON_MAIL}}</span>
+        <span><b>Email</b><span>{{EMAIL}}</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section tint">
+  <div class="container split">
+    <div class="reveal">
+      <p class="eyebrow">Enquiry form</p>
+      <h2>Send your requirement</h2>
+      <p class="muted">Fill in the form and send it on WhatsApp or by email. Nothing is stored on this website.</p>
+      <h3 style="margin-top:32px">Location</h3>
+      <p>Jaipur, Rajasthan, India</p>
+      <!-- TODO: add address + Google Map after owner confirms -->
+      <!-- TODO: confirm with owner – business hours -->
+      <h3>Catalogue</h3>
+      <p><a href="{{CATALOGUE}}" download>Download Catalogue (PDF)</a></p>
+    </div>
+    <form class="form reveal" id="enquiry-form" novalidate action="{{WA_LINK}}">
+      <div class="fgrid">
+        <div class="field">
+          <label for="f-name">Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-required="true" aria-describedby="err-name">
+          <p class="err" id="err-name" role="alert"></p>
+        </div>
+        <div class="field">
+          <label for="f-company">Company</label>
+          <input id="f-company" name="company" type="text" autocomplete="organization">
+        </div>
+        <div class="field">
+          <label for="f-city">City</label>
+          <input id="f-city" name="city" type="text" autocomplete="address-level2">
+        </div>
+        <div class="field">
+          <label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label>
+          <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required aria-required="true" aria-describedby="err-phone">
+          <p class="err" id="err-phone" role="alert"></p>
+        </div>
+        <div class="field full">
+          <label for="f-products">Product(s)</label>
+          <select id="f-products" name="products" multiple aria-describedby="hint-products">
+{{PRODUCT_OPTIONS}}
+          </select>
+          <p class="hint" id="hint-products">Tap to select. On a computer, hold Ctrl (or Cmd) to pick more than one.</p>
+        </div>
+        <div class="field full">
+          <label for="f-qty">Quantity</label>
+          <input id="f-qty" name="quantity" type="text" placeholder="e.g. 5,000 pcs of M8">
+        </div>
+        <div class="field full">
+          <label for="f-msg">Message <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="f-msg" name="message" required aria-required="true" aria-describedby="err-message"></textarea>
+          <p class="err" id="err-message" role="alert"></p>
+        </div>
+      </div>
+      <p class="hint muted" style="font-size:.85rem;margin:12px 0 0">* Required fields</p>
+      <div class="form-actions">
+        <button class="btn btn--wa btn--magnetic" type="submit" name="via" value="whatsapp">{{ICON_WA}}Send on WhatsApp</button>
+        <button class="btn btn--line" type="submit" name="via" value="email">{{ICON_MAIL}}Send by Email</button>
+      </div>
+      <p class="notice" id="form-done" role="status" hidden></p>
+    </form>
+  </div>
+</section>

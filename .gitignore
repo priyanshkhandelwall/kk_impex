@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# Scratch / temp / local tooling
+scratch/
+tmp/
+temp/
+*.tmp
+*.bak
+*.log
+*.swp
+*~
+.claude/
+.vscode/
+.idea/
+realesrgan*/
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# Source copy of the catalogue (the site uses assets/KK_Impex_Catalogue.pdf)
+/KK_Impex_Catalogue.pdf
