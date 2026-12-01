@@ -5,6 +5,8 @@ from urllib.parse import unquote
 from playwright.async_api import async_playwright
 
 BASE = "http://127.0.0.1:8000/"
+SHOTS = os.environ.get("QA_SHOTS", os.path.join(os.environ.get("TEMP", "."), "kk-impex-qa"))   # screenshots (not committed)
+os.makedirs(SHOTS, exist_ok=True)
 PAGES = sorted(f.replace(os.sep, "/") for f in glob.glob("*.html") + glob.glob("products/*.html"))
 res = []
 
@@ -51,8 +53,15 @@ async def main():
         await pg.goto(BASE + "products.html")
         href = await pg.get_attribute('.pcard[data-id="soss-hinge"] .btn--wa', "href")
         decoded = unquote(href.split("?text=")[1])
-        check("6. WhatsApp enquiry link URL-encoded correctly", href.startswith("https://wa.me/919829433384?text=Hello%20K.%20K.%20Impex%2C%20I%27m%20interested")
-              and decoded == "Hello K. K. Impex, I'm interested in Soss Hinge. Please share price and availability.", decoded)
+        enq = "Hello K. K. Impex, I'm interested in Soss Hinge.\nSize:\nQuantity:\nCity:\nPlease share price and availability."
+        await pg.click('.pcard[data-id="soss-hinge"] .pimg')
+        await pg.wait_for_timeout(200)
+        modal_txt = unquote((await pg.get_attribute("#qv-wa", "href")).split("?text=")[1])
+        await pg.keyboard.press("Escape")
+        check("6. Product Enquire message (card + quick view): URL-encoded, Size/Quantity/City lines",
+              href.startswith("https://wa.me/919829433384?text=Hello%20K.%20K.%20Impex%2C%20I%27m%20interested")
+              and "%0ASize%3A%0AQuantity%3A%0ACity%3A%0A" in href and decoded == enq and modal_txt == enq,
+              decoded.replace("\n", " / "))
 
         # --- 7: catalogue
         r = await pg.request.get(BASE + "assets/KK_Impex_Catalogue.pdf")
@@ -225,6 +234,34 @@ async def main():
         rev = await rp.evaluate("getComputedStyle(document.querySelector('.gcard')).opacity")
         check("12. prefers-reduced-motion disables animations", all(a == "none|none" for a in anim) and rev == "1", str(anim))
         await rm.close()
+
+        # --- A5: scroll-reveal never leaves content hidden (no scrolling at all)
+        rv = await b.new_context(viewport={"width": 1280, "height": 900})
+        vp = await rv.new_page()
+        reveal_res = {}
+        for name in ("index.html", "products.html"):
+            await vp.goto(BASE + name, wait_until="load")
+            await vp.wait_for_timeout(250)
+            early = await vp.evaluate("""() => { const r = [...document.querySelectorAll('.reveal')];
+                const inView = r.filter(e => e.getBoundingClientRect().top < innerHeight);
+                return { total: r.length, inView: inView.length, inViewShown: inView.filter(e => e.classList.contains('is-in')).length,
+                         below: r.length - inView.length, belowShownEarly: r.filter(e => e.getBoundingClientRect().top >= innerHeight && e.classList.contains('is-in')).length }; }""")
+            await vp.wait_for_timeout(1450)     # 1.7 s after load: past the 1.5 s fallback, still without scrolling
+            not_marked = await vp.evaluate("[...document.querySelectorAll('.reveal')].filter(e => !e.classList.contains('is-in')).length")
+            await vp.wait_for_timeout(1600)     # let the fade-in (0.8 s + stagger) finish
+            not_opaque = await vp.evaluate("[...document.querySelectorAll('.reveal')].filter(e => parseFloat(getComputedStyle(e).opacity) < 0.99).length")
+            await vp.screenshot(path=os.path.join(SHOTS, f"noscroll-{name.replace('.html', '')}.png"), full_page=True)
+            reveal_res[name] = dict(early, notShownAt1_7s=not_marked, notOpaqueAt3_3s=not_opaque)
+        pr = await rv.new_page()
+        await pr.goto(BASE + "index.html", wait_until="load")
+        await pr.emulate_media(media="print")
+        hidden_print = await pr.evaluate("[...document.querySelectorAll('.reveal')].filter(e => getComputedStyle(e).opacity !== '1').length")
+        await rv.close()
+        ok_rev = all(r["inViewShown"] == r["inView"] and r["notShownAt1_7s"] == 0 and r["notOpaqueAt3_3s"] == 0
+                     for r in reveal_res.values())
+        check("A5. Reveal: in-viewport content shown on load, everything shown after 1.5 s without scrolling, and on print",
+              ok_rev and hidden_print == 0, f"{reveal_res} print_hidden={hidden_print}")
+        print(f"     screenshots: {os.path.join(SHOTS, 'noscroll-index.png')}, {os.path.join(SHOTS, 'noscroll-products.png')}")
 
         # --- 17: no-JS
         nj = await b.new_context(java_script_enabled=False, viewport={"width": 1280, "height": 900})

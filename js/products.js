@@ -4,14 +4,15 @@
  * Keep this file valid JSON inside KK_DATA (double quotes, no trailing commas) –
  * the build script parses it.
  * Fields: id (= URL slug + image name), name, group (group id), details (list), image (path without extension), desc.
+ * Group "specs" (optional): one line for the Home group card, built only from known product details.
  */
 window.KK_DATA = {
 "groups": [
-  {"id": "screws", "name": "Screws", "icon": "screw", "blurb": "Dry wall, chip board and truss head screws for furniture and woodwork."},
-  {"id": "bolts-keys", "name": "Bolts & Keys", "icon": "bolt", "blurb": "Allen bolts, hanger bolts and Allen keys for knock-down furniture joints."},
-  {"id": "d-nuts-tee-nuts", "name": "D Nuts & Tee Nuts", "icon": "dnut", "blurb": "Threaded inserts that give wood and board a strong metal thread."},
-  {"id": "hinges-catchers-channels", "name": "Hinges, Catchers & Channels", "icon": "hinge", "blurb": "Soss hinges, catchers, drawer channels and hidden shelf supports."},
-  {"id": "nails-pins-tools", "name": "Nails, Pins & Tools", "icon": "nail", "blurb": "Brad nails, staple pins, U pins, nailers and screw driver bits."},
+  {"id": "screws", "name": "Screws", "icon": "screw", "specs": "Fine and coarse thread · zinc and black finish · 4 mm and 5 mm", "blurb": "Dry wall, chip board and truss head screws for furniture and woodwork."},
+  {"id": "bolts-keys", "name": "Bolts & Keys", "icon": "bolt", "specs": "Allen keys in all sizes", "blurb": "Allen bolts, hanger bolts and Allen keys for knock-down furniture joints."},
+  {"id": "d-nuts-tee-nuts", "name": "D Nuts & Tee Nuts", "icon": "dnut", "specs": "M4 to M10", "blurb": "Threaded inserts that give wood and board a strong metal thread."},
+  {"id": "hinges-catchers-channels", "name": "Hinges, Catchers & Channels", "icon": "hinge", "specs": "Soss hinges 13x45 to 25x118 · zinc and antique finish", "blurb": "Soss hinges, catchers, drawer channels and hidden shelf supports."},
+  {"id": "nails-pins-tools", "name": "Nails, Pins & Tools", "icon": "nail", "specs": "Brad nails in all sizes · U pins 25 mm to 50 mm", "blurb": "Brad nails, staple pins, U pins, nailers and screw driver bits."},
   {"id": "wood-fittings", "name": "Wood Fittings", "icon": "dowel", "blurb": "Wooden dowels for aligned, glued furniture joints."}
 ],
 "products": [

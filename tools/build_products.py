@@ -51,10 +51,11 @@ def wa_link(text):
 
 
 def enquiry_text(name):
-    return f"Hello K. K. Impex, I'm interested in {name}. Please share price and availability."
+    return (f"Hello K. K. Impex, I'm interested in {name}.\nSize:\nQuantity:\nCity:\n"
+            "Please share price and availability.")
 
 
-WA_LINK = WA   # general buttons (WhatsApp Us, Get Quote, floating button, CTA bands): no prefilled text
+WA_LINK = WA   # general buttons (hero, Get Price, floating button, CTA bands): no prefilled text
 
 
 # ---------------------------------------------------------------- data
@@ -146,10 +147,11 @@ def group_cards(b):
     out = []
     for g in GROUP_LIST:
         n = len(in_group(g["id"]))
+        spec = f'\n  <p class="gspec">{esc(g["specs"])}</p>' if g.get("specs") else ""
         out.append(f'''<a class="gcard" href="{b}products.html#group={g["id"]}">
   <span class="ico">{ICONS[g["icon"]]}</span>
   <span class="count">{n} item{"s" if n != 1 else ""}</span>
-  <h3>{esc(g["name"])}</h3>
+  <h3>{esc(g["name"])}</h3>{spec}
   <p>{esc(g["blurb"])}</p>
   <span class="go">View {esc(g["name"])}</span>
 </a>''')
@@ -193,7 +195,7 @@ def header(b, active):
     <nav class="nav" aria-label="Main">
       <ul>{nav_items(b, active)}</ul>
     </nav>
-    <a class="btn btn--gold btn--sm hdr-cta btn--magnetic" href="{WA_LINK}" target="_blank" rel="noopener">{ICONS["wa"]}Get Quote</a>
+    <a class="btn btn--gold btn--sm hdr-cta btn--magnetic" href="{WA_LINK}" target="_blank" rel="noopener">{ICONS["wa"]}Get Price</a>
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
   </div>
 </header>
@@ -204,7 +206,7 @@ def header(b, active):
   </div>
   <nav aria-label="Mobile"><ul>{nav_items(b, active)}</ul></nav>
   <div class="btn-row">
-    <a class="btn btn--gold" href="{WA_LINK}" target="_blank" rel="noopener">{ICONS["wa"]}Get Quote</a>
+    <a class="btn btn--gold" href="{WA_LINK}" target="_blank" rel="noopener">{ICONS["wa"]}Get Price</a>
     <a class="btn btn--ghost" href="{TEL}">{ICONS["phone"]}Call Now</a>
   </div>
 </div>'''
@@ -218,7 +220,7 @@ def footer(b):
       <div>
         <a class="logo" href="{b}index.html">K. K. IMPEX</a>
         <p>{esc(TAGLINE)}</p>
-        <p>{esc(SUMMARY_PAGE)}</p>
+        <p>Wholesale and retail supply of furniture fasteners and fittings since 2008.</p>
       </div>
       <div>
         <h2>Quick links</h2>
@@ -245,7 +247,6 @@ def footer(b):
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
           <li><a href="{b}{CATALOGUE}" download>Download Catalogue (PDF)</a></li>
         </ul>
-        <!-- TODO: confirm with owner – business hours -->
       </div>
     </div>
     <div class="ft-bottom">
@@ -296,8 +297,7 @@ def breadcrumb_schema(trail):
 
 def jsonld(extra):
     graph = [org_schema(), website_schema()] + extra
-    return ('<!-- TODO: add Google Business Profile URL to sameAs when created -->\n'
-            '<script type="application/ld+json">'
+    return ('<script type="application/ld+json">'
             + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1)
             .replace("</", "<\\/") + "</script>")
 
@@ -343,7 +343,6 @@ def page(*, path, title, description, body, active="", b="", canonical=None, og_
 <meta name="robots" content="{"noindex" if path == "404.html" else "index, follow, max-image-preview:large"}">
 <meta name="theme-color" content="#14120F">
 <meta name="author" content="K. K. Impex">
-<!-- TODO: google-site-verification – paste the Search Console meta tag here if not using the HTML-file method -->
 <meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="K. K. Impex">
 <meta property="og:locale" content="en_IN">

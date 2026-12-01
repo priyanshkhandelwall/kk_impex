@@ -11,7 +11,8 @@
 
   function waLink(text) { return WA + '?text=' + encodeURIComponent(text); }
   function enquiryText(name) {
-    return 'Hello K. K. Impex, I\'m interested in ' + name + '. Please share price and availability.';
+    return 'Hello K. K. Impex, I\'m interested in ' + name + '.\nSize:\nQuantity:\nCity:\n' +
+      'Please share price and availability.';
   }
 
   /* Footer year */
@@ -74,15 +75,23 @@
       reveals.push(c);
     });
   });
+  var revealAll = function () { reveals.forEach(function (el) { el.classList.add('is-in'); }); };
   if ('IntersectionObserver' in window && !reduce) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
       });
     }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveals.forEach(function (el) { io.observe(el); });
+    reveals.forEach(function (el) {
+      // Anything already in the viewport is shown straight away; the rest fades in on scroll.
+      if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in');
+      else io.observe(el);
+    });
+    // Content must never stay hidden: show everything after 1.5 s, and always before printing.
+    setTimeout(revealAll, 1500);
+    window.addEventListener('beforeprint', revealAll);
   } else {
-    reveals.forEach(function (el) { el.classList.add('is-in'); });
+    revealAll();
   }
 
   /* Desktop-only: 3D tilt on product cards, magnetic buttons */

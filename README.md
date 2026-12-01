@@ -105,9 +105,9 @@ pip install playwright && python tools/qa_browser.py   # uses your installed Goo
 
 ## Items waiting for the owner
 
-These are marked `<!-- TODO: confirm with owner -->` in the HTML:
-street address and Google Map, business hours, delivery areas and time, minimum order, payment options, samples,
-the final "Who we supply" and "Why choose us" lists, the Google Business Profile URL (in schema `sameAs`), and the Search Console verification tag.
+See [TODO.md](TODO.md): street address and Google Map, business hours, delivery areas and time, minimum order,
+payment options, samples, the final "Who we supply" and "Why choose us" lists, the Google Business Profile URL
+(schema `sameAs`) and Search Console verification. The published HTML contains no TODO comments.
 
 ## Off-site SEO checklist (do these yourself)
 
@@ -115,7 +115,7 @@ An honest note first: **nobody can guarantee a #1 ranking.** Rankings depend on 
 links from other sites, and time (usually weeks to months). This website gives you a strong technical and content foundation:
 fast pages, clean HTML, structured data, a sitemap and AI-crawler access. The steps below do the rest.
 
-- [ ] **Google Search Console**: add the property using the URL-prefix method with your site URL. Verify it with the **HTML file** method: download Google's file, put it in the repo root, and push. Then submit `sitemap.xml`. (If you prefer the meta-tag method, paste the tag where `<!-- TODO: google-site-verification -->` appears in `tools/build_products.py` and rebuild.)
+- [ ] **Google Search Console**: add the property using the URL-prefix method with your site URL. Verify it with the **HTML file** method: download Google's file, put it in the repo root, and push. Then submit `sitemap.xml`. (If you prefer the meta-tag method, add the tag in `page()` in `tools/build_products.py` and rebuild.)
 - [ ] **Bing Webmaster Tools**: sign in, **Import from Google Search Console**, then submit the sitemap. Bing powers ChatGPT search, so this matters for AI visibility.
 - [ ] **Google Business Profile** (most important for local and "near me" searches): create or claim "K. K. Impex", Jaipur. Add the website link, phone +91 98294 33384, hours, photos and products. Ask real customers for reviews. Then add the profile URL to `sameAs` in `tools/build_products.py` and rebuild.
 - [ ] **IndiaMART and ExportersIndia**: link these profiles to the new website, using exactly the same name (K. K. Impex), phone (+91 98294 33384) and city (Jaipur, Rajasthan).

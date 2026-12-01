@@ -117,6 +117,10 @@ body.no-scroll{overflow:hidden}
 .hero h1{margin-bottom:.25em;letter-spacing:-.04em}
 .hero .tag{font:500 .95rem/1.5 var(--ff);color:var(--gold-l);letter-spacing:.02em;margin-bottom:16px}
 .hero .lead{color:#D9D1C4;max-width:34em;margin-bottom:28px}
+.hero-links{display:flex;flex-wrap:wrap;gap:8px 24px;margin:18px 0 0;font-size:.95rem}
+.hero-links a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--gold-l);text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(216,182,122,.45)}
+.hero-links a:hover{color:#fff}
+.hero-links svg{width:18px;height:18px}
 .hero-art{position:relative}
 .hero-art::before{content:"";position:absolute;inset:-20% -10%;background:radial-gradient(closest-side,rgba(216,182,122,.42),rgba(176,138,78,.12) 55%,transparent);pointer-events:none}
 .plate{position:relative;background:linear-gradient(180deg,#fff,#F3EEE6);border-radius:24px;padding:10px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(216,182,122,.35)}
@@ -174,6 +178,7 @@ body.no-scroll{overflow:hidden}
 .gcard .ico svg{width:32px;height:32px}
 .gcard h3{margin:6px 0 0;font-size:1.25rem}
 .gcard p{color:var(--muted);margin:0;font-size:.95rem}
+.gcard .gspec{color:var(--bronze);font-weight:600;font-size:.88rem;margin-top:-4px}
 .gcard .count{font:600 .8rem var(--ff);color:var(--bronze);letter-spacing:.1em;text-transform:uppercase}
 .gcard .go{margin-top:auto;padding-top:10px;font-weight:600;color:var(--bronze);display:flex;align-items:center;gap:8px}
 .gcard .go::after{content:"→";transition:transform .3s var(--ease)}
@@ -312,6 +317,9 @@ body.no-scroll{overflow:hidden}
 .field .err:empty{display:none}
 .form-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .form-actions .btn{flex:1 1 220px}
+.sendbox{margin:24px 0 8px;padding:20px 22px;border-radius:var(--r-s);background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold)}
+.sendbox h3{margin:0 0 10px;font-size:1.05rem}
+.sendbox ul{margin:0;padding-left:1.2em;display:grid;gap:4px}
 .notice{margin-top:20px;padding:16px 18px;border-radius:14px;background:#EEF7F0;border:1px solid #A9D5B5;color:#1B4D2C}
 .notice[hidden]{display:none}
 
@@ -353,6 +361,9 @@ body{animation:pagein .6s var(--ease) both}
 @keyframes pagein{from{opacity:.35}}
 .js .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
 .js .reveal.is-in{opacity:1;transform:none}
+/* Safety net if main.js never runs: CSS alone reveals everything after 3 s */
+.js .reveal:not(.is-in){animation:reveal-fallback .6s var(--ease) 3s forwards}
+@keyframes reveal-fallback{to{opacity:1;transform:none}}
 .js .hero-copy>*{opacity:.08;transform:translateY(24px);animation:rise .8s var(--ease) forwards}
 .js .hero-copy>*:nth-child(2){animation-delay:.08s}.js .hero-copy>*:nth-child(3){animation-delay:.16s}.js .hero-copy>*:nth-child(4){animation-delay:.24s}.js .hero-copy>*:nth-child(5){animation-delay:.32s}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -365,7 +376,8 @@ body{animation:pagein .6s var(--ease) both}
   .marquee ul+ul{display:none}
   .marquee ul{flex-wrap:wrap;justify-content:center;row-gap:12px}
 }
-@media print{.site-header,.fab,.drawer,.marquee{display:none}.hero,.page-hero{padding-top:24px}}
+@media print{.site-header,.fab,.drawer,.marquee{display:none}.hero,.page-hero{padding-top:24px}
+  .js .reveal,.js .hero-copy>*{opacity:1!important;transform:none!important;animation:none!important}}
 
 /* Small phones: two compact product columns */
 @media(max-width:599px){

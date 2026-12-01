@@ -1,5 +1,5 @@
 """Static QA checks for the built site (run from repo root): python tools/qa_static.py"""
-import glob, json, os, re, sys
+import glob, html, json, os, re, sys
 from html.parser import HTMLParser
 from urllib.parse import unquote, urlparse
 sys.path.insert(0, "tools")
@@ -121,16 +121,15 @@ for f in htmls:
     for href in re.findall(r'href="(https://wa\.me/[^"]*)"', allt[f]):
         if "?" in href:
             prefilled.setdefault(f, []).append(unquote(href.split("?text=", 1)[1]))
+ENQ_HEAD, ENQ_TAIL = "Hello K. K. Impex, I'm interested in ", ".\nSize:\nQuantity:\nCity:\nPlease share price and availability."
 names_set = set(names)
 bad_prefill = [(f, t) for f, ts in prefilled.items() for t in ts
-               if not (t.startswith("Hello K. K. Impex, I'm interested in ") and
-                       t.endswith(". Please share price and availability.") and
-                       t[len("Hello K. K. Impex, I'm interested in "):-len(". Please share price and availability.")] in names_set)]
+               if not (t.startswith(ENQ_HEAD) and t.endswith(ENQ_TAIL) and t[len(ENQ_HEAD):-len(ENQ_TAIL)] in names_set)]
 general_bad = []
 for f in htmls:
     t = allt[f]
     for pat in (r'<a class="btn btn--gold btn--sm hdr-cta[^>]*href="([^"]+)"', r'<a class="fab" href="([^"]+)"',
-                r'<a class="btn btn--wa btn--magnetic" href="([^"]+)"[^>]*>.{0,1200}?WhatsApp Us',
+                r'<a class="btn btn--wa btn--magnetic" href="([^"]+)"[^>]*>.{0,1200}?Get Wholesale Price on WhatsApp',
                 r'<a class="tap tap--wa" href="([^"]+)"'):
         for href in re.findall(pat, t, re.S):
             if href != "https://wa.me/919829433384":
@@ -179,6 +178,41 @@ check("2b. Location kept in meta descriptions, JSON-LD, Contact address, footer 
       kept["meta descriptions"] >= 30 and all(v for k, v in kept.items() if k != "meta descriptions"), str(kept))
 check("3. About page has no Milestones / Our journey section",
       not re.search(r"Milestones|Our journey|class=\"timeline\"", allt["about.html"]))
+summary_n = allt["about.html"].count("K. K. Impex is a wholesaler and distributor of furniture fasteners and fittings")
+check("3b. About page: the summary sentence appears exactly once", summary_n == 1, f"{summary_n} times")
+
+# Audit items: no TODO comments in published HTML; CTA labels; enquiry guidance box; group spec lines
+todo_files = [f for f in htmls if "TODO" in allt[f]]
+check("A1. No TODO comments in published HTML; owner items listed in TODO.md",
+      not todo_files and os.path.exists("TODO.md"), str(todo_files[:5]))
+home = allt["index.html"]
+hero = home[home.index('<section class="hero">'):home.index('</section>')]
+hero_btns = re.findall(r'<a class="btn[^"]*"[^>]*>(?:<svg.*?</svg>)?([^<]+)</a>', hero, re.S)
+cta_ok = (hero_btns == ["Get Wholesale Price on WhatsApp", f"Browse {len(names)} Products"]
+          and 'class="hero-links"' in hero and "Download Catalogue (PDF)" in hero
+          and all(">Get Price</a>" in allt[f] and "Get Quote" not in allt[f] for f in htmls))
+check("A2. Hero: 1 primary + 1 secondary button, catalogue as text link; header says 'Get Price'", cta_ok, str(hero_btns))
+send = re.search(r'<div class="sendbox">.*?</div>', allt["contact.html"], re.S)
+send_items = re.findall(r"<li>([^<]+)</li>", send.group(0)) if send else []
+check("A3. Contact page 'What to send us' box", send_items == ["Product name", "Size", "Quantity", "City", "Wholesale or retail"],
+      str(send_items))
+spec_bad = []
+for g in data["groups"]:
+    details = " ".join(d for p in data["products"] if p["group"] == g["id"] for d in p["details"]).lower()
+    shown = re.search(rf'href="products\.html#group={g["id"]}".*?</a>', home, re.S).group(0)
+    line = re.search(r'<p class="gspec">([^<]*)</p>', shown)
+    if not g.get("specs"):
+        if line or details.strip():
+            spec_bad.append((g["id"], "missing line" if details.strip() else "line without known specs"))
+        continue
+    if not line or html.unescape(line.group(1)) != g["specs"]:
+        spec_bad.append((g["id"], "not rendered"))
+    # every size/number/finish word on the card line must come from that group's product details
+    for tok in re.findall(r"[a-z]*\d[\w]*|thread|zinc|black|antique|sizes", g["specs"].lower()):
+        if tok not in details:
+            spec_bad.append((g["id"], tok))
+check("A4. Group cards show a spec line built only from known product details (none for groups without specs)",
+      not spec_bad, str(spec_bad))
 
 # Product images: 800x800 WebP + JPG fallback + 400 px WebP, sharp-sized, under ~80 KB
 from PIL import Image
