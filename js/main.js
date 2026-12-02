@@ -175,7 +175,7 @@
       var img = $('img', card);
       $('#qv-img').src = img.currentSrc || img.src;
       $('#qv-img').alt = img.alt;
-      $('#qv-title').textContent = name;
+      $('#qv-title').textContent = name.replace(/ \/ /g, '\u00a0/\u00a0');   // "/" never starts or ends a line
       $('#qv-group').textContent = $('.tag-g', card).textContent;
       $('#qv-desc').textContent = p.desc || '';
       var det = (p.details && p.details.length) ? p.details : ['Available in multiple sizes – ask for details'];
@@ -234,8 +234,7 @@
     };
     var compose = function () {
       var f = form.elements;
-      var products = Array.prototype.filter.call(f.products.options, function (o) { return o.selected; })
-        .map(function (o) { return o.value; });
+      var products = $$('input[name="products"]:checked', form).map(function (o) { return o.value; });
       var lines = [
         'Hello K. K. Impex, I would like a quote.',
         '',

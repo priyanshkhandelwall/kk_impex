@@ -151,11 +151,10 @@ def picture(p, b, size=800, lazy=True, sizes="(max-width: 599px) 50vw, 300px"):
 
 
 # ---------------------------------------------------------------- reusable blocks
-def title_nb(name):
-    """Card title: the last two words stay together, so narrow cards never end on a lone word."""
-    head, _, last = esc(name).rpartition(" ")
-    return f"{head}&nbsp;{last}" if head.count(" ") >= 1 else esc(name)
-
+def name_html(name):
+    """Product name for headings: lines break naturally (CSS text-wrap: balance), but a "/" is tied to the
+    words on both sides, so it never starts or ends a line ("T Series / 16 Gauge" + "Brad Nails")."""
+    return esc(name).replace(" / ", "&nbsp;/&nbsp;")
 
 
 def product_card(p, b, heading="h3", qv=False):
@@ -167,7 +166,7 @@ def product_card(p, b, heading="h3", qv=False):
   <div class="pimg">{picture(p, b)}</div>
 {qv_btn}  <div class="pbody">
     <span class="tag-g">{esc(g["name"])}</span>
-    <{heading}><a href="{b}products/{p["id"]}.html">{title_nb(p["name"])}</a></{heading}>
+    <{heading}><a href="{b}products/{p["id"]}.html">{name_html(p["name"])}</a></{heading}>
     <p class="pdet">{esc(det)}</p>
     <div class="pact">
       <a class="btn btn--wa btn--sm" href="{esc(wa_link(enquiry_text(p["name"])))}" target="_blank" rel="noopener" aria-label="Enquire on WhatsApp about {esc(p["name"])}">{ICONS["wa"]}Enquire</a>
@@ -195,7 +194,7 @@ def group_cards(b):
 
 def strong_points(light=False):
     cls = "fcard fcard--light" if light else "fcard"
-    return "\n".join(f'<article class="{cls}"><span class="ico">{ICONS[i]}</span><h3>{esc(t)}</h3><p>{esc(x)}</p></article>'
+    return "\n".join(f'<article class="{cls}"><span class="ico">{ICONS[i]}</span><h3>{name_html(t)}</h3><p>{esc(x)}</p></article>'
                      for i, t, x in STRONG_POINTS)
 
 
@@ -225,11 +224,21 @@ def chips():
 
 
 def product_options():
+    """Contact form: one group of tap-to-select chips (checkboxes) per product group."""
     out = []
     for g in GROUP_LIST:
-        opts = "".join(f'<option value="{esc(p["name"])}">{esc(p["name"])}</option>' for p in in_group(g["id"]))
-        out.append(f'<optgroup label="{esc(g["name"])}">{opts}</optgroup>')
+        boxes = "".join(f'<label class="pchk"><input type="checkbox" name="products" value="{esc(p["name"])}">'
+                        f'<span>{esc(p["name"])}</span></label>' for p in in_group(g["id"]))
+        out.append(f'<div class="pgroup"><p class="pgroup-h">{esc(g["name"])}</p><div class="pchks">{boxes}</div></div>')
     return "\n".join(out)
+
+
+def hero_collage(b):
+    """Products page hero: four product photos in the Home hero's plate style (desktop only; lazy, so phones skip them)."""
+    ids = ["soss-hinge", "zinc-alloy-d-nut", "t-series-16-gauge-brad-nails", "truss-head-screws"]
+    tiles = "".join(f'<div class="collage-tile">{picture(BY_ID[i], b, sizes="220px")}</div>'
+                    for i in ids)
+    return f'<div class="hero-collage plate" aria-hidden="true">{tiles}</div>'
 
 
 def nav_items(b, active):
@@ -458,8 +467,8 @@ def write(rel, content):
 FAQS = [
     ("Where can I buy furniture fasteners wholesale?",
      "K. K. Impex is a wholesaler, distributor and importer of furniture fasteners and fittings, established in 2008. "
-     "It supplies screws, Allen bolts, D nuts, tee nuts, soss hinges, catchers, drawer channels, brad nails, staple pins and wooden dowels. "
-     "Contact it on WhatsApp or call +91 98294 33384."),
+     "K. K. Impex supplies screws, Allen bolts, D nuts, tee nuts, soss hinges, catchers, drawer channels, brad nails, staple pins and wooden dowels. "
+     "Contact K. K. Impex on WhatsApp or call +91 98294 33384."),
     ("Does K. K. Impex supply soss hinges, D nuts and brad nails?",
      "Yes. K. K. Impex supplies Soss Hinges (sizes 13x45, 16x60, 19x95 and 25x118), Iron D Nuts, Zinc Alloy D-Nuts, "
      "D Nuts Without Collar, Tee Nuts, T Series / 16 Gauge Brad Nails and F Nails / Brad Nails 18 Gauge."),
@@ -467,7 +476,7 @@ FAQS = [
      "Zinc Alloy D-Nuts are available from M4 to M10. Iron D Nuts are available in M6, M8 and M10."),
     ("What products does K. K. Impex sell?",
      f"K. K. Impex lists {COUNT} products in six groups: Screws; Bolts &amp; Keys; D Nuts &amp; Tee Nuts; "
-     "Hinges, Catchers &amp; Channels; Nails, Pins &amp; Tools; and Wood Fittings. It also supplies industrial staples – ask on WhatsApp. "
+     "Hinges, Catchers &amp; Channels; Nails, Pins &amp; Tools; and Wood Fittings. K. K. Impex also supplies industrial staples – ask on WhatsApp. "
      "The full list is on the Products page and in the catalogue."),
     ("Who does K. K. Impex supply?",
      "Furniture manufacturers, modular kitchen and wardrobe makers, carpenters and wood workshops, sofa and upholstery makers, "
@@ -560,7 +569,8 @@ def main():
     pages.append(("services.html", "0.7"))
 
     # Products
-    t = dict(common, CHIPS=chips(), PRODUCT_CARDS="\n".join(product_card(p, "", "h2", qv=True) for p in PRODUCTS))
+    t = dict(common, CHIPS=chips(), COLLAGE=hero_collage(""),
+             PRODUCT_CARDS="\n".join(product_card(p, "", "h2", qv=True) for p in PRODUCTS))
     item_list = {"@type": "ItemList", "name": "K. K. Impex furniture fasteners and fittings",
                  "numberOfItems": COUNT, "itemListElement": [
                      {"@type": "ListItem", "position": i + 1, "name": p["name"],
@@ -716,7 +726,7 @@ def build_product(p, common):
   <div class="container">
     {crumbs_html(trail_rel)}
     <p class="eyebrow">{esc(g["name"])}</p>
-    <h1>{title_nb(n)}</h1>
+    <h1>{name_html(n)}</h1>
     <p class="lead">Wholesale supply of {esc(n)}. {esc(SUMMARY_PAGE)}</p>
   </div>
 </section>
@@ -724,7 +734,6 @@ def build_product(p, common):
   <div class="container pp">
     <div class="pp-img reveal">{picture(p, b, lazy=False, sizes="(max-width: 899px) 92vw, 560px")}</div>
     <div class="pp-info reveal">
-      <span class="tag-g">{esc(g["name"])}</span>
       <p class="lead">{esc(p["desc"])}</p>
       <h2>Specifications</h2>
       <table class="facts">
@@ -734,7 +743,7 @@ def build_product(p, common):
         <tr><th scope="row">Supplied by</th><td>K. K. Impex</td></tr>
         <tr><th scope="row">Price</th><td>On enquiry – share quantity for a quote</td></tr>
       </table>
-      <h2>Get a quote for {esc(n)}</h2>
+      <h2>Get a quote for {name_html(n)}</h2>
       <p class="muted">Send the size, quantity and your city. We reply with price and availability.</p>
       <div class="btn-row">
         <a class="btn btn--wa btn--magnetic" href="{esc(wa_link(enquiry_text(n)))}" target="_blank" rel="noopener">{ICONS["wa"]}Enquire on WhatsApp</a>

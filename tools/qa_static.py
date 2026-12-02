@@ -22,6 +22,7 @@ def check(name, ok, info=""):
 src = open("js/products.js", encoding="utf-8").read()
 data = json.loads(src[src.index("=", src.index("window.KK_DATA =")) + 1: src.rindex("}") + 1])
 names = [p["name"] for p in data["products"]]
+GROUPS_BY_ID = {g["id"]: g["name"] for g in data["groups"]}
 check("1. 27 products, names match Section 3", sorted(names) == sorted(EXPECTED) and len(names) == 27,
       f"{len(names)} products")
 
@@ -234,7 +235,7 @@ def section(page, marker):
 
 STRONG = ["Ready stock", "Bulk / wholesale prices", "Fast delivery", "Quality checked",
           f"Wide range ({len(names)}+ products)", "In business since 2008"]
-for pg, marker in (("index.html", "Why K. K. Impex"), ("about.html", "Why choose us")):
+for pg, marker in (("index.html", "Why K. K. Impex"),):
     sec = section(pg, marker)
     got = [text_of(h) for h in re.findall(r"<h3>(.*?)</h3>", sec)]
     icons = len(re.findall(r'<span class="ico"><svg', sec))
@@ -308,6 +309,44 @@ check("B13. Services: subtitle + the 6 service cards",
       "Six ways K. K. Impex supports furniture manufacturers, workshops and dealers." in sv
       and cards == ["Wholesale Supply", "Quality-Checked Stock", "Warehousing & Ready Stock", "Pan-India Delivery",
                     "Samples on Request", "Catalogue & Product Guidance"], str(cards))
+# ---- Polish fixes (P-checks)
+check("P1. About: no 'Why choose us' section; 'Our approach' keeps its 3 cards",
+      "Why choose us" not in ab and "Six reasons" not in ab
+      and len(re.findall(r"<h3>", section("about.html", "Our approach"))) == 3)
+check("P2. Home range heading 'Six product groups' under eyebrow 'Our range'",
+      '<p class="eyebrow">Our range</p>\n      <h2>Six product groups</h2>' in home)
+slash_bad = [f for f in htmls if re.search(r"<(h1|h2|h3)[^>]*>(?:<a [^>]*>)?[^<]* / ", allt[f])]
+nb_left = [f for f in htmls + ["tools/build_products.py"] if "title_nb" in allt.get(f, "")]
+check("P3. Product names in headings: no forced last-two-words rule; '/' tied to both neighbours (&nbsp;/&nbsp;)",
+      not slash_bad and not nb_left and "T Series&nbsp;/&nbsp;16 Gauge Brad Nails" in allt["products/t-series-16-gauge-brad-nails.html"],
+      str(slash_bad[:3]))
+check("P4. Services 'Quality-Checked Stock' text",
+      "<h3>Quality-Checked Stock</h3>\n        <p>Every product is checked before it is packed and supplied.</p>" in sv)
+steps = re.search(r'<ol class="steps[^"]*"[^>]*>(.*?)</ol>', sv, re.S)
+nums = re.findall(r'<span class="num">(\d+)</span><h3>([^<]+)</h3>', steps.group(1)) if steps else []
+check("P5. Services: 'Get a quote in three steps' as 3 numbered step cards",
+      nums == [("01", "Choose products"), ("02", "Send your requirement"), ("03", "Receive your quote")], str(nums))
+pp_bad = []
+for p in data["products"]:
+    t = allt[f"products/{p['id']}.html"]
+    main_t = t[t.index("<main"):t.index('<section class="section tint">')]     # the page, before the related cards
+    if main_t.count('class="tag-g"') or main_t.count(f'<p class="eyebrow">{html.escape(GROUPS_BY_ID[p["group"]])}</p>') != 1:
+        pp_bad.append((p["id"], "group tag"))
+    if re.search(r'Sizes / options</th><td><ul class="spec"><li>Sizes ', t):
+        pp_bad.append((p["id"], "Sizes repeated"))
+check("P6. Product pages: group tag shown once; 'Sizes / options' values don't repeat 'Sizes'", not pp_bad, str(pp_bad[:4]))
+it_bad = [q for q, a in vis if re.search(r"\b(Contact it|It supplies|It also|it supplies)\b", a)]
+check("P7. FAQ answers name K. K. Impex instead of 'it'",
+      not it_bad and "Contact K. K. Impex on WhatsApp or call" in faq, str(it_bad))
+cf = allt["contact.html"]
+form_html = cf[cf.index("<form"):cf.index("</form>")]
+check("P8. Contact form: grouped checkbox chips (27, in 6 groups), no multi-select or Ctrl hint",
+      "<select" not in form_html and "Ctrl" not in form_html
+      and form_html.count('<input type="checkbox" name="products"') == len(names) and form_html.count('class="pgroup"') == 6)
+pr_hero = allt["products.html"][allt["products.html"].index('<section class="page-hero'):allt["products.html"].index("</section>")]
+check("P9. Products hero: photo collage (4 product images) on the right, Home hero plate style",
+      'class="hero-collage plate"' in pr_hero and pr_hero.count('class="collage-tile"') == 4)
+
 readme = open("photos-new/README.md", encoding="utf-8").read()
 check("B14. photos-new/README.md lists every product file name (+ optional industrial-staples.jpg); process_photos.py exists",
       all(f"`{p['id']}.jpg`" in readme for p in data["products"]) and "`industrial-staples.jpg` (optional)" in readme

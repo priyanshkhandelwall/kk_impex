@@ -41,19 +41,27 @@ LAYOUT_JS = r"""(w) => {
     const n = e.textContent.trim().length;
     if (lines >= 2 && n / lines > 80) out.push(`line length ${Math.round(n / lines)} ch: ${e.textContent.trim().slice(0, 40)}`);
   });
-  // headings: no single orphaned word on the last line
+  // headings: no single orphaned word on the last line. Product names (cards, product H1) break naturally
+  // with text-wrap: balance instead; for those, a "/" must never start or end a line.
+  const productPage = location.pathname.includes('/products/');
   main.querySelectorAll('h1, h2, h3').forEach(h => {
     if (!vis(h)) return;
-    const words = [], walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    const words = [], toks = [], walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) { const t = walker.currentNode; const re = /\S+/g; let m;
       while ((m = re.exec(t.data))) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
-        const rc = r.getClientRects()[0]; if (rc) words.push(rc.top); } }
+        const rc = r.getClientRects()[0]; if (rc) { words.push(rc.top); toks.push(m[0]); } } }
+    const isName = h.closest('.pcard') || (productPage && h.tagName === 'H1');
+    if (isName) {
+      toks.forEach((t, i) => { if (t === '/' && (Math.abs(words[i] - words[i - 1]) > 3 || Math.abs(words[i] - words[i + 1]) > 3))
+        out.push('"/" at a line edge in: ' + h.textContent.trim()); });
+      return;
+    }
     if (words.length < 3) return;
     const tops = [...new Set(words.map(Math.round))].sort((a, b) => a - b);
     if (tops.length >= 2 && words.filter(t => Math.abs(t - tops[tops.length - 1]) < 3).length === 1) out.push('orphan word in heading: ' + h.textContent.trim().slice(0, 50));
   });
   // tap targets >= 44 px (buttons, chips, nav, footer, breadcrumbs, form controls, icon buttons)
-  document.querySelectorAll('.btn, .chip, .qv, .nav a, .site-footer li a, .crumbs a, .logo, .modal-close, .nav-toggle, .drawer-close, .fab, .tap, .tlink, .hero-links a, .field input, .field select, .field textarea, .search input, .faq summary').forEach(e => {
+  document.querySelectorAll('.btn, .chip, .qv, .nav a, .site-footer li a, .crumbs a, .logo, .modal-close, .nav-toggle, .drawer-close, .fab, .tap, .tlink, .hero-links a, .pchk span, .field input, .field select, .field textarea, .search input, .faq summary').forEach(e => {
     if (!vis(e) || e.closest('[inert]')) return;
     const r = R(e); if (r.height < 43.5 || r.width < 43.5) out.push(`tap target ${Math.round(r.width)}x${Math.round(r.height)}: ${(e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 25)}`);
   });
@@ -305,13 +313,15 @@ async def main():
         await fr.locator("#enquiry-form").wait_for()
         frame = next(f for f in pg.frames if f.url.endswith("contact.html"))
 
-        # 9d: the live form starts empty (no value=, no selected options, empty textarea)
-        prefilled = await frame.evaluate("""() => [...document.querySelectorAll('#enquiry-form input, #enquiry-form textarea')]
+        # 9d: the live form starts empty (no typed values, no ticked product chips, empty textarea)
+        prefilled = await frame.evaluate("""() => [...document.querySelectorAll('#enquiry-form input:not([type=checkbox]), #enquiry-form textarea')]
               .filter(e => e.value !== '').map(e => e.name)
-            .concat([...document.querySelectorAll('#enquiry-form option')].filter(o => o.selected).map(o => 'option:' + o.value))""")
+            .concat([...document.querySelectorAll('#enquiry-form input[type=checkbox]')].filter(o => o.checked).map(o => 'checked:' + o.value))""")
         src = await (await pg.request.get(BASE + "contact.html")).text()
         form_src = src[src.index('<form'):src.index('</form>')]
-        src_prefill = re.findall(r'<input[^>]*\svalue=|<option[^>]*\sselected|<textarea[^>]*>[^<]+</textarea>', form_src)
+        src_prefill = re.findall(r'<input(?![^>]*type="checkbox")[^>]*\svalue=|<input[^>]*\schecked|<textarea[^>]*>[^<]+</textarea>', form_src)
+        n_chips = await frame.evaluate("document.querySelectorAll('#enquiry-form .pchk input[type=checkbox][name=products]').length")
+        no_select = await frame.evaluate("!document.querySelector('#enquiry-form select')")
         check("9d. Live contact form has no pre-filled values (DOM on load + HTML source)",
               not prefilled and not src_prefill and "Ravi" not in src, f"dom={prefilled} source={src_prefill}")
 
@@ -327,7 +337,12 @@ async def main():
         await fr.locator('button[value="whatsapp"]').click()
         phone_err = await fr.locator("#err-phone").text_content()
         await fr.locator("#f-phone").fill("+91 98765 43210")
-        await fr.locator("#f-products").select_option(["Soss Hinge", "Zinc Alloy D-Nut"])
+        # tap the product chips (the label, as a finger would); tap one twice to check that it un-ticks
+        for v in ("Soss Hinge", "Zinc Alloy D-Nut", "Nailer", "Nailer"):
+            await fr.locator(f'.pchk:has(input[value="{v}"])').click()
+        ticked = await frame.evaluate("[...document.querySelectorAll('input[name=products]:checked')].map(i => i.value)")
+        check("9e. Contact form: 27 tap-to-select product chips (no multi-select); tapping ticks and un-ticks",
+              n_chips == 27 and no_select and ticked == ["Zinc Alloy D-Nut", "Soss Hinge"], f"chips={n_chips} ticked={ticked}")
         await fr.locator("#f-qty").fill("500 pcs")
         await fr.locator('button[value="whatsapp"]').click()
         opened = await frame.evaluate("window.__opened")

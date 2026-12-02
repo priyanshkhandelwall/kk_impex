@@ -7,6 +7,10 @@ python tools/process_photos.py --dry-run   # check which file matches which prod
 python tools/process_photos.py             # process, export to img/products/, rebuild the site
 ```
 
+Useful options: `--strip-prefix kk-` (files named `kk-<name>.jpeg`), `--skip nailer,industrial-staples`
+(leave some out), `--keep-sharper` (replace a photo only if the new one is sharper than the current one;
+the scores are printed and shown on the contact sheet).
+
 For each photo the script trims the edges, puts the product on a clean white square with even padding,
 exports `img/products/<name>.webp` and `.jpg` (800 px) plus `<name>-400.webp` (400 px), writes a before/after
 contact sheet to `photos-new/_contact-sheet.jpg`, and rebuilds the site. Check the contact sheet, then commit.

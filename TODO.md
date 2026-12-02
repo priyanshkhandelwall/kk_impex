@@ -17,8 +17,10 @@ confirmed, the website leaves it out instead of guessing.
 - [ ] **Return / replacement policy** – then add an FAQ entry (`FAQS` in `tools/build_products.py`).
 - [ ] **Per-product sizes and finishes** – many products show "Available in multiple sizes – ask for details".
       Add the confirmed sizes to `details` in `js/products.js`.
-- [ ] **Better product photos** – drop HD photos in `photos-new/` and run `python tools/process_photos.py`
-      (file names are listed in `photos-new/README.md`).
+- [ ] **Better product photos** – 14 products now use the owner's photos (Dec 2026). Still on catalogue images:
+      Nailer (new photo was taken inside its box), Tee Nuts, Iron D Nut, JCB / Pan Head Allen Bolt and Dry Wall Screws
+      (new photos were less sharp), plus the 8 products with no new photo. Re-shoot on a plain white sheet, in focus,
+      then run `python tools/process_photos.py --keep-sharper` (see `photos-new/README.md`).
 - [ ] **Real customer reviews** – only after the owner collects genuine reviews (e.g. on Google Business Profile).
       Never invent or paraphrase them.
 
