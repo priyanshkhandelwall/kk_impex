@@ -1,0 +1,4 @@
+# Raw photos and the contact sheet stay local; only img/products/ is published.
+*
+!.gitignore
+!README.md

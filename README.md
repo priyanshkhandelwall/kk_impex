@@ -1,6 +1,6 @@
 # K. K. Impex – website
 
-Static website for **K. K. Impex**, Jaipur: wholesaler and distributor of furniture fasteners and fittings since 2008.
+Static website for **K. K. Impex**, Jaipur: wholesaler, distributor and importer of furniture fasteners and fittings since 2008.
 Plain HTML, CSS and vanilla JavaScript. No framework, no build step, no paid services. It is hosted free on GitHub Pages.
 
 ## Folder structure
@@ -19,6 +19,7 @@ tools/config.py               ← SITE_URL (the one place for the site address)
 tools/build_products.py       ← builds every page + sitemap/robots/llms.txt
 tools/pages/*.html            ← body content of the main pages (edit text here)
 tools/crop_images.py  tools/make_icons.py          ← one-off image scripts
+tools/process_photos.py       ← new HD photos in photos-new/ → img/products/ (see photos-new/README.md)
 tools/qa_static.py    tools/qa_browser.py          ← QA checks
 ```
 
@@ -81,6 +82,13 @@ All internal links are relative, so the site works under `/kk-impex/` and at a d
 
 ## Replace an image
 
+**New HD photos (recommended):** put them in `photos-new/` (file names in `photos-new/README.md`; loose names like
+`Soss Hinge.jpeg` also match) and run `python tools/process_photos.py`. It trims each photo, centres the product on a
+white square with even padding, exports the three files below, writes a before/after contact sheet
+(`photos-new/_contact-sheet.jpg`) and rebuilds the site. Use `--dry-run` first to see the matches.
+
+**By hand:**
+
 Each product has three files with the same name: `<id>.webp` and `<id>.jpg` at 800×800, and `<id>-400.webp` at 400×400
 (phones load the small one). Use a square photo of the product on a plain white background, with a little space around it.
 A quick way to convert a new photo:
@@ -98,16 +106,18 @@ listed in `NO_AI` in that script and are exported without it. Icons and the soci
 ## QA
 
 ```bash
-python tools/qa_static.py                       # names, links, SEO table, schema, NAP
+python tools/qa_static.py                       # names, links, SEO table, schema, NAP, confirmed facts
 python -m http.server 8000  # in another terminal
-pip install playwright && python tools/qa_browser.py   # uses your installed Google Chrome
+pip install playwright && python tools/qa_browser.py   # uses your installed Google Chrome; layout audit at 360–1440 px + screenshots
 ```
 
 ## Items waiting for the owner
 
-See [TODO.md](TODO.md): street address and Google Map, business hours, delivery areas and time, minimum order,
-payment options, samples, the final "Who we supply" and "Why choose us" lists, the Google Business Profile URL
-(schema `sameAs`) and Search Console verification. The published HTML contains no TODO comments.
+See [TODO.md](TODO.md): GST number/invoice, return policy, per-product sizes and finishes, better photos, real reviews,
+Google Business Profile, custom domain and Search Console. The published HTML contains no TODO comments.
+
+The owner-confirmed business facts (hours, delivery, minimum order, payment, samples, strong points, buyer types,
+top sellers) are defined once at the top of `tools/build_products.py`; change them there and rebuild.
 
 ## Off-site SEO checklist (do these yourself)
 

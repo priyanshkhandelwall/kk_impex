@@ -3,6 +3,9 @@ Run from repo root:  python -m http.server 8000   then   python tools/qa_browser
 import asyncio, glob, os, re
 from urllib.parse import unquote
 from playwright.async_api import async_playwright
+import sys
+sys.path.insert(0, "tools")
+from config import SITE_URL
 
 BASE = "http://127.0.0.1:8000/"
 SHOTS = os.environ.get("QA_SHOTS", os.path.join(os.environ.get("TEMP", "."), "kk-impex-qa"))   # screenshots (not committed)
@@ -16,6 +19,102 @@ def check(name, ok, info=""):
     print(("PASS " if ok else "FAIL ") + name + (f"  – {info}" if info else ""))
 
 
+# Layout audit run on every page at every width. Reveal animations are switched off first so that
+# element boxes are measured where they finally sit. Returns a list of problems (strings).
+LAYOUT_JS = r"""(w) => {
+  const out = [], R = e => e.getBoundingClientRect(), vis = e => { const r = R(e); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
+  const main = document.querySelector('main');
+  // header must not overlap the first heading
+  const hb = R(document.querySelector('.site-header')).bottom, h1 = document.querySelector('main h1');
+  if (h1 && R(h1).top < hb) out.push('header overlaps h1');
+  // line length (paragraphs / list items with 2+ lines): about 75 characters max
+  main.querySelectorAll('p, li, dd').forEach(e => {
+    if (!vis(e) || e.closest('.marquee, .crumbs')) return;
+    const lh = parseFloat(getComputedStyle(e).lineHeight) || 24, lines = Math.round(R(e).height / lh);
+    const n = e.textContent.trim().length;
+    if (lines >= 2 && n / lines > 80) out.push(`line length ${Math.round(n / lines)} ch: ${e.textContent.trim().slice(0, 40)}`);
+  });
+  // headings: no single orphaned word on the last line
+  main.querySelectorAll('h1, h2, h3').forEach(h => {
+    if (!vis(h)) return;
+    const words = [], walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) { const t = walker.currentNode; const re = /\S+/g; let m;
+      while ((m = re.exec(t.data))) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);
+        const rc = r.getClientRects()[0]; if (rc) words.push(rc.top); } }
+    if (words.length < 3) return;
+    const tops = [...new Set(words.map(Math.round))].sort((a, b) => a - b);
+    if (tops.length >= 2 && words.filter(t => Math.abs(t - tops[tops.length - 1]) < 3).length === 1) out.push('orphan word in heading: ' + h.textContent.trim().slice(0, 50));
+  });
+  // tap targets >= 44 px (buttons, chips, nav, footer, breadcrumbs, form controls, icon buttons)
+  document.querySelectorAll('.btn, .chip, .qv, .nav a, .site-footer li a, .crumbs a, .logo, .modal-close, .nav-toggle, .drawer-close, .fab, .tap, .tlink, .hero-links a, .field input, .field select, .field textarea, .search input, .faq summary').forEach(e => {
+    if (!vis(e) || e.closest('[inert]')) return;
+    const r = R(e); if (r.height < 43.5 || r.width < 43.5) out.push(`tap target ${Math.round(r.width)}x${Math.round(r.height)}: ${(e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 25)}`);
+  });
+  // equal card heights: whole grid for .grid--eq (2+ columns), .who, .order-grid (2+ columns); per row for .pgrid
+  const cols = g => new Set([...g.children].filter(vis).map(c => Math.round(R(c).left))).size;
+  document.querySelectorAll('.grid--eq, .who, .order-grid').forEach(g => {
+    if (cols(g) < 2) return;
+    const hs = [...g.children].filter(vis).map(c => R(c).height);
+    if (Math.max(...hs) - Math.min(...hs) > 1.5) out.push(`unequal heights in .${g.className.split(' ').join('.')}: ${hs.map(Math.round)}`);
+  });
+  document.querySelectorAll('.pgrid').forEach(g => {
+    const rows = {}; [...g.children].filter(vis).forEach(c => (rows[Math.round(R(c).top)] ||= []).push(R(c).height));
+    Object.values(rows).forEach(hs => { if (Math.max(...hs) - Math.min(...hs) > 1.5) out.push('unequal product card heights in a row'); });
+  });
+  // CTA bands: buttons the same height; heading at most 2 lines from 1024 px
+  document.querySelectorAll('.cta').forEach(c => {
+    const hs = [...c.querySelectorAll('.btn-row .btn')].map(b => Math.round(R(b).height));
+    if (new Set(hs).size > 1) out.push('CTA buttons differ in height: ' + hs);
+    const h2 = c.querySelector('h2'), lines = Math.round(R(h2).height / parseFloat(getComputedStyle(h2).lineHeight));
+    if (w >= 1024 && lines > 2) out.push(`CTA heading ${lines} lines: ${h2.textContent}`);
+  });
+  // stats strip: 4 equal tiles, text centred both ways; 1 row from 768 px, 2x2 below
+  const trust = document.querySelectorAll('.trust li');
+  if (trust.length) {
+    const ws = [...trust].map(li => R(li).width), tops = new Set([...trust].map(li => Math.round(R(li).top)));
+    if (Math.max(...ws) - Math.min(...ws) > 1) out.push('stats tiles unequal widths ' + ws.map(Math.round));
+    if (tops.size !== (w >= 768 ? 1 : 2)) out.push('stats tiles rows = ' + tops.size);
+    trust.forEach(li => {
+      const r = R(li), kids = [...li.children].map(R);
+      const x0 = Math.min(...kids.map(k => k.left)), x1 = Math.max(...kids.map(k => k.right));
+      const y0 = Math.min(...kids.map(k => k.top)), y1 = Math.max(...kids.map(k => k.bottom));
+      kids.forEach(k => { if (Math.abs((k.left + k.right) / 2 - (r.left + r.right) / 2) > 2) out.push('stats text not centred horizontally: ' + li.textContent); });
+      if (Math.abs((y0 + y1) / 2 - (r.top + r.bottom) / 2) > 2) out.push('stats text not centred vertically: ' + li.textContent);
+    });
+  }
+  // who we supply: 4 + 3 with the second row centred (desktop), 2 columns with the last tile centred (below)
+  const who = document.querySelector('.who');
+  if (who) {
+    const items = [...who.children], ur = R(who), rows = {};
+    items.forEach(li => (rows[Math.round(R(li).top)] ||= []).push(R(li)));
+    const counts = Object.values(rows).map(r => r.length), want = w >= 1024 ? '4,3' : '2,2,2,1';
+    if (counts.join() !== want) out.push(`who rows ${counts} (want ${want})`);
+    const last = Object.values(rows).pop(), l = Math.min(...last.map(r => r.left)) - ur.left, rr = ur.right - Math.max(...last.map(r => r.right));
+    if (Math.abs(l - rr) > 2) out.push(`who last row not centred (${Math.round(l)} vs ${Math.round(rr)})`);
+  }
+  return out;
+}"""
+NO_MOTION = "body{animation:none!important}.js .reveal,.js .hero-copy>*{transition:none!important;animation:none!important;opacity:1!important;transform:none!important}"
+MAIN_PAGES = ["index.html", "about.html", "services.html", "products.html", "contact.html"]
+
+
+async def settle(pg):
+    """Show everything (no reveal animation), load lazy images, wait for fonts."""
+    await pg.add_style_tag(content=NO_MOTION)
+    await pg.evaluate("""async () => { document.querySelectorAll('.reveal').forEach(e => e.classList.add('is-in'));
+        document.querySelectorAll('img[loading=lazy]').forEach(i => i.loading = 'eager');
+        await document.fonts.ready;
+        await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); }""")
+
+
+async def serve_local(route):
+    rel = unquote(route.request.url[len(SITE_URL):].split("#")[0].split("?")[0]) or "index.html"
+    if os.path.isfile(rel):
+        await route.fulfill(path=rel)
+    else:
+        await route.fulfill(status=404, body="not found")
+
+
 async def visible_cards(pg):
     return await pg.eval_on_selector_all(".pcard", "els => els.filter(e => !e.hidden).length")
 
@@ -24,10 +123,12 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome")
 
-        # --- 10/11: overflow + console errors on every page at every breakpoint
-        errors, overflow = [], []
-        for w in (360, 768, 1024, 1440):
+        # --- 10/11: overflow + console errors + layout audit on every page at every breakpoint
+        errors, overflow, layout, broken_img = [], [], [], []
+        for w in (360, 390, 768, 1024, 1440):
             ctx = await b.new_context(viewport={"width": w, "height": 900})
+            # 404.html uses absolute live URLs: serve those from the local build instead
+            await ctx.route(SITE_URL + "**", serve_local)
             pg = await ctx.new_page()
             cur = {"page": ""}
             pg.on("console", lambda m: errors.append((w, cur["page"], m.text)) if m.type == "error" else None)
@@ -41,8 +142,19 @@ async def main():
                 sw = await pg.evaluate("document.documentElement.scrollWidth")
                 if sw > w:
                     overflow.append((w, f, sw))
+                await settle(pg)
+                layout += [(w, f, x) for x in await pg.evaluate(LAYOUT_JS, w)]
+                broken_img += [(w, f, x) for x in await pg.evaluate(
+                    "[...document.images].filter(i => !i.naturalWidth).map(i => i.currentSrc || i.src)")]
+                if f in MAIN_PAGES and w in (390, 1440):
+                    await pg.screenshot(path=os.path.join(SHOTS, f"{f[:-5]}-{w}.png"), full_page=True)
             await ctx.close()
-        check("10. No horizontal scroll at 360/768/1024/1440 on all pages", not overflow, str(overflow[:5]))
+        check("10. No horizontal scroll at 360/390/768/1024/1440 on all pages", not overflow, str(overflow[:5]))
+        check("10b. Layout: no header overlap, line length <= ~80 ch, no orphan heading words, tap targets >= 44 px, "
+              "equal card heights, CTA buttons equal + heading <= 2 lines, stats strip centred, who-grid 4+3 centred",
+              not layout, "\n       ".join(map(str, layout[:25])))
+        check("10c. Every image loads (all pages, all widths)", not broken_img, str(broken_img[:5]))
+        print(f"     full-page screenshots: {SHOTS}\\<page>-1440.png / -390.png")
         check("11a. No console errors / failed local requests on any page", not errors, str(errors[:5]))
 
         ctx = await b.new_context(viewport={"width": 1280, "height": 900})

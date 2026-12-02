@@ -148,11 +148,10 @@ fav = allt["favicon.svg"]
 check("1b. Text-only logo (no hexagon icon, no 'JAIPUR · SINCE 2008' line); favicon is 'KK' text",
       not logo_bad and ">KK</text>" in fav and "<path" not in fav and "<circle" not in fav, str(logo_bad))
 
-# No Jaipur/Rajasthan anywhere in visible page text, except: the FAQ question about buying in Jaipur,
-# the Contact page address line and the footer contact block (all other location mentions live in schema/meta/llms.txt).
+# No Jaipur/Rajasthan anywhere in visible page text, except the Contact page location line and the footer
+# contact block (all other location mentions live in schema/meta/llms.txt).
 FOOTER_LOC = "<li>Jaipur, Rajasthan, India</li>"
-CONTACT_LOC = "<p>Jaipur, Rajasthan, India</p>"
-FAQ_Q = "<summary>Where can I buy furniture fasteners wholesale in Jaipur?</summary>"
+CONTACT_LOC = "<dd>Jaipur, Rajasthan, India</dd>"
 loc_bad = []
 for f in htmls:
     t = allt[f]
@@ -162,23 +161,21 @@ for f in htmls:
     body = body.replace(FOOTER_LOC, "", 1)
     if f == "contact.html":
         body = body.replace(CONTACT_LOC, "", 1)
-    if f == "faq.html":
-        body = body.replace(FAQ_Q, "", 1)
     for txt in re.findall(r'>([^<]*(?:Jaipur|Rajasthan)[^<]*)<', body):
         loc_bad.append((f, " ".join(txt.split())[:70]))
-check("2a. No 'Jaipur'/'Rajasthan' in visible text except FAQ question, Contact address line, footer contact block",
-      not loc_bad and FAQ_Q in allt["faq.html"], str(loc_bad[:6]))
+check("2a. No 'Jaipur'/'Rajasthan' in visible text except the Contact location line and footer contact block",
+      not loc_bad, str(loc_bad[:6]))
 kept = {"meta descriptions": sum('Jaipur' in (parsed_desc or "") for parsed_desc in
                                   [re.search(r'<meta name="description" content="([^"]*)"', allt[f]).group(1) for f in htmls]),
         "JSON-LD Jaipur": all('"addressLocality": "Jaipur"' in allt[f] for f in htmls),
-        "contact address line": "<p>Jaipur, Rajasthan, India</p>" in allt["contact.html"],
+        "contact location line": CONTACT_LOC in allt["contact.html"],
         "footer contact block": all("<li>Jaipur, Rajasthan, India</li>" in allt[f] for f in htmls),
         "llms.txt": "Jaipur, Rajasthan" in allt["llms.txt"]}
 check("2b. Location kept in meta descriptions, JSON-LD, Contact address, footer contact, llms.txt",
       kept["meta descriptions"] >= 30 and all(v for k, v in kept.items() if k != "meta descriptions"), str(kept))
 check("3. About page has no Milestones / Our journey section",
       not re.search(r"Milestones|Our journey|class=\"timeline\"", allt["about.html"]))
-summary_n = allt["about.html"].count("K. K. Impex is a wholesaler and distributor of furniture fasteners and fittings")
+summary_n = allt["about.html"].count("K. K. Impex is a wholesaler, distributor and importer of furniture fasteners and fittings")
 check("3b. About page: the summary sentence appears exactly once", summary_n == 1, f"{summary_n} times")
 
 # Audit items: no TODO comments in published HTML; CTA labels; enquiry guidance box; group spec lines
@@ -194,7 +191,7 @@ cta_ok = (hero_btns == ["Get Wholesale Price on WhatsApp", f"Browse {len(names)}
 check("A2. Hero: 1 primary + 1 secondary button, catalogue as text link; header says 'Get Price'", cta_ok, str(hero_btns))
 send = re.search(r'<div class="sendbox">.*?</div>', allt["contact.html"], re.S)
 send_items = re.findall(r"<li>([^<]+)</li>", send.group(0)) if send else []
-check("A3. Contact page 'What to send us' box", send_items == ["Product name", "Size", "Quantity", "City", "Wholesale or retail"],
+check("A3. Contact page 'What to send us' box", send_items == ["Product name", "Size", "Quantity", "City"],
       str(send_items))
 spec_bad = []
 for g in data["groups"]:
@@ -213,6 +210,104 @@ for g in data["groups"]:
             spec_bad.append((g["id"], tok))
 check("A4. Group cards show a spec line built only from known product details (none for groups without specs)",
       not spec_bad, str(spec_bad))
+
+# ---- Owner-confirmed facts (B-checks)
+pub = {f: t for f, t in allt.items() if not f.startswith("tools/") or f.startswith("tools/pages/")}
+pub.update({f: open(f, encoding="utf-8").read() for f in ("TODO.md", "README.md", "photos-new/README.md")})
+check_files = {f: t for f, t in pub.items() if f not in ("TODO.md", "README.md")}
+for label, pat in (("retail", r"retail"), ("international suppliers", r"international"),
+                   ("interior contractors / designers", r"interior (contractor|designer)s?"), ("contractors", r"contractor"),
+                   ("tested in-house", r"in-house"), ("imported products", r"\bimported\b")):
+    bad = [f for f, t in check_files.items() if re.search(pat, t, re.I)]
+    check(f"B1. No '{label}' in any page, schema, llms.txt, data or template", not bad, str(bad[:6]))
+
+
+def text_of(h):
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", h)).replace("\u2060", "").split())
+
+
+def section(page, marker):
+    t = allt[page]
+    i = t.index(marker)
+    return t[i:t.index("</section>", i)]
+
+
+STRONG = ["Ready stock", "Bulk / wholesale prices", "Fast delivery", "Quality checked",
+          f"Wide range ({len(names)}+ products)", "In business since 2008"]
+for pg, marker in (("index.html", "Why K. K. Impex"), ("about.html", "Why choose us")):
+    sec = section(pg, marker)
+    got = [text_of(h) for h in re.findall(r"<h3>(.*?)</h3>", sec)]
+    icons = len(re.findall(r'<span class="ico"><svg', sec))
+    check(f"B2. {pg}: the 6 strong points, in order, each with an icon", got == STRONG and icons == 6, str(got))
+check("B2b. Home 'Why' subtitle", "<p>Six reasons buyers choose us.</p>" in section("index.html", "Why K. K. Impex"))
+BUYERS = ["Furniture manufacturers", "Modular kitchen & wardrobe makers", "Carpenters & wood workshops",
+          "Sofa & upholstery makers", "Hardware shops & dealers", "Wooden packaging & crate makers", "Builders"]
+who = section("index.html", "Who we supply")
+got = [text_of(x) for x in re.findall(r"<li>(.*?)</li>", who)]
+check("B3. Home: the 7 buyer types, in order, heading 'Built for furniture and woodworking trades'",
+      got == BUYERS and "<h2>Built for furniture and woodworking trades</h2>" in who, str(got))
+TOP = ["T Series / 16 Gauge Brad Nails", "F Nails / Brad Nails 18 Gauge", "80 Series Staple Pins", "100 Series U Pins",
+       "Iron D Nut", "Zinc Alloy D-Nut", "Tee Nuts", "Chip Board Screws"]
+feat = section("index.html", "Featured products")
+got = [html.unescape(x) for x in re.findall(r'<article class="pcard"[^>]*data-name="([^"]+)"', feat)]
+check("B4. Home: featured products are the 8 top sellers, in order", got == TOP, str(got))
+HOURS = "Monday – Saturday, 10 AM – 7 PM (IST)"
+ORDER = [("Delivery", "All over India"), ("Delivery time", "Usually 1–3 days"),
+         ("Minimum order", "Minimum order applies – ask on WhatsApp"), ("Payment", "Advance, via UPI / bank transfer"),
+         ("Samples", "Paid samples available"), ("Business hours", HOURS)]
+for pg in ("services.html", "contact.html"):
+    blk = re.search(r'<dl class="order-grid">(.*?)</dl>', allt[pg], re.S)
+    rows = [(text_of(a), text_of(b)) for a, b in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", blk.group(1))] if blk else []
+    check(f"B5. {pg}: 'Ordering & delivery' block with the 6 facts", rows == ORDER and "Ordering &amp; delivery" in allt[pg], str(rows))
+contact_main = allt["contact.html"][allt["contact.html"].index("<main"):allt["contact.html"].index("</main>")]
+check("B6. Contact: business hours, city line, form note",
+      f"Business hours</dt><dd>{HOURS}</dd>" in contact_main and CONTACT_LOC in contact_main
+      and "Sending opens WhatsApp or your email app with your message ready." in contact_main)
+check("B6b. Footer contact block shows business hours on every page", all(f"<li>{HOURS}</li>" in allt[f] for f in htmls))
+
+# FAQ: required topics, and FAQPage schema identical to the visible text
+faq = allt["faq.html"]
+vis = [(text_of(q), text_of(a)) for q, a in re.findall(r"<summary>(.*?)</summary><div class=\"ans\"><p>(.*?)</p></div>", faq)]
+sch = next(n for b in parsed["faq.html"].ld for n in json.loads(b)["@graph"] if n["@type"] == "FAQPage")
+sch_qa = [(" ".join(q["name"].split()), " ".join(q["acceptedAnswer"]["text"].split())) for q in sch["mainEntity"]]
+check("B7. FAQPage schema identical to the visible questions and answers", vis == sch_qa and len(vis) >= 15,
+      f"{len(vis)} visible / {len(sch_qa)} schema")
+faq_txt = " ".join(q + " " + a for q, a in vis).lower()
+need = {"minimum order": "minimum order applies", "delivery areas + time": "all over india. delivery usually takes 1–3 days",
+        "payment": "upi or bank transfer", "samples": "paid samples", "hours": HOURS.lower()}
+check("B8. FAQ answers minimum order, delivery areas/time, payment, samples, business hours",
+      all(v in faq_txt for v in need.values()), str([k for k, v in need.items() if v not in faq_txt]))
+
+hero_chip = re.search(r'spec-chip--b"><b>Since 2008</b>([^<]+)</div>', home)
+tiles = [(text_of(b), text_of(sp)) for b, sp in re.findall(r"<li><b>(.*?)</b><span>(.*?)</span></li>", section("index.html", 'class="trust"'))]
+check("B9. Home hero badge 'Wholesale & import' and the 4 stats tiles",
+      hero_chip and html.unescape(hero_chip.group(1)) == "Wholesale & import"
+      and tiles == [("Since 2008", "Established"), (f"{len(names)}+ products", "Fasteners & fittings"),
+                    ("Wholesale & import", "Distributor & supplier"), ("Across India", "Delivery in 1–3 days")], str(tiles))
+nails = re.search(r'href="products\.html#group=nails-pins-tools".*?</a>', home, re.S).group(0)
+check("B10. Nails, Pins & Tools card: 'Also industrial staples – ask on WhatsApp'",
+      '<p class="gnote">Also industrial staples – ask on WhatsApp</p>' in nails)
+cta = section("index.html", "Get a quote</p>")
+check("B11. Home CTA: subtext, WhatsApp primary + outline catalogue button, hours line",
+      "<p>Send product names, sizes, quantities and your city. We reply with price and availability.</p>" in cta
+      and re.search(r'class="btn btn--wa[^"]*"[^>]*>.*?Enquire on WhatsApp</a>\s*<a class="btn btn--ghost"[^>]*download>', cta, re.S)
+      and '<p class="cta-note">Mon – Sat, 10 AM – 7 PM IST</p>' in cta)
+ab = allt["about.html"]
+facts_rows = [text_of(x) for x in re.findall(r'<th scope="row">(.*?)</th>', ab)]
+check("B12. About: H1, facts table rows, approach cards",
+      "<h1>About K. K. Impex</h1>" in ab
+      and facts_rows == ["Proprietor", "Established", "Business type", "Business hours", "Delivery", "Payment"]
+      and all(f"<h3>{h}</h3>" in ab for h in ("Quality checked", "Organised ready stock", "Straight answers")), str(facts_rows))
+sv = allt["services.html"]
+cards = [text_of(h) for h in re.findall(r"<h3>(.*?)</h3>", section("services.html", "What we do"))]
+check("B13. Services: subtitle + the 6 service cards",
+      "Six ways K. K. Impex supports furniture manufacturers, workshops and dealers." in sv
+      and cards == ["Wholesale Supply", "Quality-Checked Stock", "Warehousing & Ready Stock", "Pan-India Delivery",
+                    "Samples on Request", "Catalogue & Product Guidance"], str(cards))
+readme = open("photos-new/README.md", encoding="utf-8").read()
+check("B14. photos-new/README.md lists every product file name (+ optional industrial-staples.jpg); process_photos.py exists",
+      all(f"`{p['id']}.jpg`" in readme for p in data["products"]) and "`industrial-staples.jpg` (optional)" in readme
+      and os.path.exists("tools/process_photos.py"))
 
 # Product images: 800x800 WebP + JPG fallback + 400 px WebP, sharp-sized, under ~80 KB
 from PIL import Image

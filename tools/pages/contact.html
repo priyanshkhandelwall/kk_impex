@@ -26,11 +26,23 @@
   </div>
 </section>
 
+<section class="section" style="padding-top:0">
+  <div class="container">
+    <div class="sec-head reveal">
+      <p class="eyebrow">Ordering &amp; delivery</p>
+      <h2>Before you order</h2>
+    </div>
+    <div class="reveal">
+{{ORDERING}}
+    </div>
+  </div>
+</section>
+
 <section class="section tint">
   <div class="container split">
     <div class="reveal">
       <p class="eyebrow">Enquiry form</p>
-      <h2>Send your requirement</h2>
+      <h2>Send your enquiry</h2>
       <p class="muted">Fill in the form and send it on WhatsApp or by email. Nothing is stored on this website.</p>
       <div class="sendbox">
         <h3>What to send us</h3>
@@ -39,13 +51,13 @@
           <li>Size</li>
           <li>Quantity</li>
           <li>City</li>
-          <li>Wholesale or retail</li>
         </ul>
       </div>
-      <h3 style="margin-top:32px">Location</h3>
-      <p>Jaipur, Rajasthan, India</p>
-      <h3>Catalogue</h3>
-      <p><a href="{{CATALOGUE}}" download>Download Catalogue (PDF)</a></p>
+      <dl class="cinfo">
+        <div><dt>{{ICON_CLOCK}}Business hours</dt><dd>{{HOURS}}</dd></div>
+        <div><dt>{{ICON_PIN}}Location</dt><dd>Jaipur, Rajasthan, India</dd></div>
+        <div><dt>{{ICON_DOWNLOAD}}Catalogue</dt><dd><a class="tlink" href="{{CATALOGUE}}" download>Download Catalogue (PDF)</a></dd></div>
+      </dl>
     </div>
     <form class="form reveal" id="enquiry-form" novalidate action="{{WA_LINK}}">
       <div class="fgrid">
@@ -89,6 +101,7 @@
         <button class="btn btn--wa btn--magnetic" type="submit" name="via" value="whatsapp">{{ICON_WA}}Send on WhatsApp</button>
         <button class="btn btn--line" type="submit" name="via" value="email">{{ICON_MAIL}}Send by Email</button>
       </div>
+      <p class="form-note">Sending opens WhatsApp or your email app with your message ready.</p>
       <p class="notice" id="form-done" role="status" hidden></p>
     </form>
   </div>

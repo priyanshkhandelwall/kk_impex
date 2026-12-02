@@ -23,7 +23,7 @@ from config import SITE_URL  # noqa: E402
 assert SITE_URL.endswith("/"), "SITE_URL must end with /"
 TODAY = datetime.date.today().isoformat()
 
-# ---------------------------------------------------------------- company facts (Section 2 only)
+# ---------------------------------------------------------------- company facts (owner-confirmed only)
 NAME = "K. K. Impex"
 PHONE = "+91 98294 33384"
 PHONE_SCHEMA = "+91-98294-33384"
@@ -32,12 +32,23 @@ EMAIL = "darshan2k123@yahoo.com"
 WA = "https://wa.me/919829433384"
 CITY = "Jaipur, Rajasthan"
 TAGLINE = "Deals in: Furniture Fasteners, Screws, Nails, D Nuts, Soss Hinges"
-SUMMARY = ("K. K. Impex is a Jaipur-based wholesaler and distributor of furniture fasteners and fittings, "
+SUMMARY = ("K. K. Impex is a Jaipur-based wholesaler, distributor and importer of furniture fasteners and fittings, "
            "established in 2008 by Mr. Darshan Khandelwal.")
 # Same sentence without the city, for visible page text (the city stays in schema, meta descriptions, llms.txt,
 # the Contact address line and the footer contact block).
-SUMMARY_PAGE = ("K. K. Impex is a wholesaler and distributor of furniture fasteners and fittings, "
+SUMMARY_PAGE = ("K. K. Impex is a wholesaler, distributor and importer of furniture fasteners and fittings, "
                 "established in 2008 by Mr. Darshan Khandelwal.")
+HOURS = "Monday – Saturday, 10 AM – 7 PM (IST)"
+HOURS_SHORT = "Mon – Sat, 10 AM – 7 PM IST"
+# "Ordering & delivery" block (Services + Contact); the FAQ, About facts and llms.txt use the same facts.
+ORDERING = [("Delivery", "All over India"), ("Delivery time", "Usually 1–3 days"),
+            ("Minimum order", "Minimum order applies – ask on WhatsApp"),
+            ("Payment", "Advance, via UPI / bank transfer"), ("Samples", "Paid samples available"),
+            ("Business hours", HOURS)]
+BUYERS = ["Furniture manufacturers", "Modular kitchen & wardrobe makers", "Carpenters & wood workshops",
+          "Sofa & upholstery makers", "Hardware shops & dealers", "Wooden packaging & crate makers", "Builders"]
+TOP_SELLERS = ["t-series-16-gauge-brad-nails", "f-nails-brad-nails-18-gauge", "80-series-staple-pins",
+               "100-series-u-pins", "iron-d-nut", "zinc-alloy-d-nut", "tee-nuts", "chip-board-screws"]
 CATALOGUE = "assets/KK_Impex_Catalogue.pdf"
 SAME_AS = ["https://www.indiamart.com/kk-impex-rajasthan/", "https://www.exportersindia.com/k-k-impex/"]
 
@@ -79,6 +90,17 @@ BY_ID = {p["id"]: p for p in PRODUCTS}
 COUNT = len(PRODUCTS)
 
 
+# The six strong points (Home "Why K. K. Impex" and About "Why choose us"): (icon, title, text)
+STRONG_POINTS = [
+    ("boxes", "Ready stock", "Ready stock in our own warehouse, with separate storage sections."),
+    ("tag", "Bulk / wholesale prices", "Wholesale prices for bulk orders. Prices are shared on enquiry."),
+    ("truck", "Fast delivery", "Delivered all over India, usually in 1–3 days."),
+    ("shield", "Quality checked", "Products are checked before supply."),
+    ("grid", f"Wide range ({COUNT}+ products)", "Screws, bolts, D nuts, hinges, channels, nails, pins and dowels."),
+    ("calendar", "In business since 2008", "Established in 2008 by Mr. Darshan Khandelwal."),
+]
+
+
 def in_group(gid):
     return [p for p in PRODUCTS if p["group"] == gid]
 
@@ -105,6 +127,11 @@ ICONS = {
     "globe": svg('<circle cx="16" cy="16" r="12"/><path d="M4 16h24M16 4c3.5 3.3 5 7.3 5 12s-1.5 8.7-5 12c-3.5-3.3-5-7.3-5-12s1.5-8.7 5-12z"/>'),
     "boxes": svg('<path d="M4 12l12-6 12 6-12 6z"/><path d="M4 12v10l12 6 12-6V12"/><path d="M16 18v10"/>'),
     "bag": svg('<path d="M7 10h18l-1.5 17h-15z"/><path d="M12 13V8a4 4 0 018 0v5"/>'),
+    "truck": svg('<path d="M3 9h15v13H3z"/><path d="M18 13h5.5l4 4.5V22H18"/><circle cx="8.5" cy="24" r="2.5"/><circle cx="22.5" cy="24" r="2.5"/>'),
+    "tag": svg('<path d="M4 6v9.5L17 28.5 28.5 17 15.5 4H6a2 2 0 00-2 2z"/><circle cx="10" cy="10" r="2"/>'),
+    "grid": svg('<rect x="5" y="5" width="9" height="9" rx="2"/><rect x="18" y="5" width="9" height="9" rx="2"/><rect x="5" y="18" width="9" height="9" rx="2"/><rect x="18" y="18" width="9" height="9" rx="2"/>'),
+    "calendar": svg('<rect x="4.5" y="7" width="23" height="20" rx="3"/><path d="M4.5 13h23M11 4v6M21 4v6"/><path d="M12 20l3 3 5.5-6"/>'),
+    "clock": svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', vb="0 0 24 24", sw="2"),
     "book": svg('<path d="M5 6.5c4-1.5 8-1.5 11 1 3-2.5 7-2.5 11-1v19c-4-1.5-8-1.5-11 1-3-2.5-7-2.5-11-1z"/><path d="M16 7.5v19"/>'),
     "download": svg('<path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5"/><path d="M4 17v3h16v-3"/>', vb="0 0 24 24", sw="2"),
     "phone": svg('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/>', vb="0 0 24 24", sw="2"),
@@ -124,6 +151,13 @@ def picture(p, b, size=800, lazy=True, sizes="(max-width: 599px) 50vw, 300px"):
 
 
 # ---------------------------------------------------------------- reusable blocks
+def title_nb(name):
+    """Card title: the last two words stay together, so narrow cards never end on a lone word."""
+    head, _, last = esc(name).rpartition(" ")
+    return f"{head}&nbsp;{last}" if head.count(" ") >= 1 else esc(name)
+
+
+
 def product_card(p, b, heading="h3", qv=False):
     g = GROUPS[p["group"]]
     det = ", ".join(p["details"]) if p["details"] else "Available in multiple sizes – ask for details"
@@ -133,7 +167,7 @@ def product_card(p, b, heading="h3", qv=False):
   <div class="pimg">{picture(p, b)}</div>
 {qv_btn}  <div class="pbody">
     <span class="tag-g">{esc(g["name"])}</span>
-    <{heading}><a href="{b}products/{p["id"]}.html">{esc(p["name"])}</a></{heading}>
+    <{heading}><a href="{b}products/{p["id"]}.html">{title_nb(p["name"])}</a></{heading}>
     <p class="pdet">{esc(det)}</p>
     <div class="pact">
       <a class="btn btn--wa btn--sm" href="{esc(wa_link(enquiry_text(p["name"])))}" target="_blank" rel="noopener" aria-label="Enquire on WhatsApp about {esc(p["name"])}">{ICONS["wa"]}Enquire</a>
@@ -148,14 +182,30 @@ def group_cards(b):
     for g in GROUP_LIST:
         n = len(in_group(g["id"]))
         spec = f'\n  <p class="gspec">{esc(g["specs"])}</p>' if g.get("specs") else ""
+        note = f'\n  <p class="gnote">{esc(g["note"])}</p>' if g.get("note") else ""
         out.append(f'''<a class="gcard" href="{b}products.html#group={g["id"]}">
   <span class="ico">{ICONS[g["icon"]]}</span>
   <span class="count">{n} item{"s" if n != 1 else ""}</span>
   <h3>{esc(g["name"])}</h3>{spec}
-  <p>{esc(g["blurb"])}</p>
+  <p>{esc(g["blurb"])}</p>{note}
   <span class="go">View {esc(g["name"])}</span>
 </a>''')
     return "\n".join(out)
+
+
+def strong_points(light=False):
+    cls = "fcard fcard--light" if light else "fcard"
+    return "\n".join(f'<article class="{cls}"><span class="ico">{ICONS[i]}</span><h3>{esc(t)}</h3><p>{esc(x)}</p></article>'
+                     for i, t, x in STRONG_POINTS)
+
+
+def buyers():
+    return "\n".join(f"<li>{esc(b)}</li>" for b in BUYERS)
+
+
+def ordering_block():
+    rows = "\n".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in ORDERING)
+    return f'<dl class="order-grid">\n{rows}\n</dl>'
 
 
 def marquee():
@@ -220,7 +270,7 @@ def footer(b):
       <div>
         <a class="logo" href="{b}index.html">K. K. IMPEX</a>
         <p>{esc(TAGLINE)}</p>
-        <p>Wholesale and retail supply of furniture fasteners and fittings since 2008.</p>
+        <p>Wholesale supply of furniture fasteners and fittings since 2008.</p>
       </div>
       <div>
         <h2>Quick links</h2>
@@ -245,13 +295,14 @@ def footer(b):
           <li><a href="{TEL}">{PHONE}</a></li>
           <li><a href="{WA_LINK}" target="_blank" rel="noopener">WhatsApp: {PHONE}</a></li>
           <li><a href="mailto:{EMAIL}">{EMAIL}</a></li>
+          <li>{esc(HOURS)}</li>
           <li><a href="{b}{CATALOGUE}" download>Download Catalogue (PDF)</a></li>
         </ul>
       </div>
     </div>
     <div class="ft-bottom">
       <span>&copy; <span data-year>{datetime.date.today().year}</span> K. K. Impex. All rights reserved.</span>
-      <span>Furniture fasteners &amp; fittings wholesaler</span>
+      <span>Furniture fasteners &amp; fittings wholesaler, distributor &amp; importer</span>
     </div>
   </div>
 </footer>
@@ -260,11 +311,14 @@ def footer(b):
 
 # ---------------------------------------------------------------- schema
 ORG_ID = SITE_URL + "#organization"
+OPENING_HOURS = {"@type": "OpeningHoursSpecification",
+                 "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+                 "opens": "10:00", "closes": "19:00"}
 
 
 def org_schema():
     return {
-        "@type": ["Organization", "HardwareStore"],
+        "@type": ["Organization", "WholesaleStore"],
         "@id": ORG_ID,
         "name": NAME,
         "url": SITE_URL,
@@ -279,8 +333,11 @@ def org_schema():
         "employee": {"@type": "Person", "name": "Darshan Khandelwal", "jobTitle": "Proprietor"},
         "address": {"@type": "PostalAddress", "addressLocality": "Jaipur", "addressRegion": "Rajasthan", "addressCountry": "IN"},
         "areaServed": {"@type": "Country", "name": "India"},
+        "openingHoursSpecification": OPENING_HOURS,
+        "paymentAccepted": "UPI, Bank transfer",
         "contactPoint": {"@type": "ContactPoint", "telephone": PHONE_SCHEMA, "email": EMAIL,
-                         "contactType": "sales", "areaServed": "IN", "availableLanguage": ["en", "hi"]},
+                         "contactType": "sales", "areaServed": "IN", "availableLanguage": ["en", "hi"],
+                         "hoursAvailable": OPENING_HOURS},
         "sameAs": SAME_AS,
     }
 
@@ -385,6 +442,10 @@ def render_template(name, tokens):
 
 
 def write(rel, content):
+    if rel.endswith(".html"):
+        # Keep ranges like "1–3 days" on one line: a word joiner after the dash (visible page text only, not schema)
+        i = content.index("<body>")
+        content = content[:i] + re.sub(r"(\d)–(\d)", "\\1–\u2060\\2", content[i:])
     full = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(full), exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="\n") as f:
@@ -393,8 +454,8 @@ def write(rel, content):
 
 # ---------------------------------------------------------------- FAQ (answers use Section 2/3 facts only)
 FAQS = [
-    ("Where can I buy furniture fasteners wholesale in Jaipur?",
-     "K. K. Impex is a wholesaler and distributor of furniture fasteners and fittings, established in 2008. "
+    ("Where can I buy furniture fasteners wholesale?",
+     "K. K. Impex is a wholesaler, distributor and importer of furniture fasteners and fittings, established in 2008. "
      "It supplies screws, Allen bolts, D nuts, tee nuts, soss hinges, catchers, drawer channels, brad nails, staple pins and wooden dowels. "
      "Contact it on WhatsApp or call +91 98294 33384."),
     ("Does K. K. Impex supply soss hinges, D nuts and brad nails?",
@@ -404,20 +465,31 @@ FAQS = [
      "Zinc Alloy D-Nuts are available from M4 to M10. Iron D Nuts are available in M6, M8 and M10."),
     ("What products does K. K. Impex sell?",
      f"K. K. Impex lists {COUNT} products in six groups: Screws; Bolts &amp; Keys; D Nuts &amp; Tee Nuts; "
-     "Hinges, Catchers &amp; Channels; Nails, Pins &amp; Tools; and Wood Fittings. The full list is on the Products page and in the catalogue."),
+     "Hinges, Catchers &amp; Channels; Nails, Pins &amp; Tools; and Wood Fittings. It also supplies industrial staples – ask on WhatsApp. "
+     "The full list is on the Products page and in the catalogue."),
+    ("Who does K. K. Impex supply?",
+     "Furniture manufacturers, modular kitchen and wardrobe makers, carpenters and wood workshops, sofa and upholstery makers, "
+     "hardware shops and dealers, wooden packaging and crate makers, and builders."),
     ("How do I get a quote from K. K. Impex?",
-     "Send your product names and quantities on WhatsApp (+91 98294 33384), call +91 98294 33384, or email darshan2k123@yahoo.com. "
-     "Prices are shared on enquiry."),
+     "Send your product names, sizes, quantities and city on WhatsApp (+91 98294 33384), call +91 98294 33384, "
+     "or email darshan2k123@yahoo.com. Prices are shared on enquiry."),
+    ("Is there a minimum order?",
+     "Yes, a minimum order applies. Ask on WhatsApp for the minimum order on the products you need."),
+    ("Does K. K. Impex deliver across India, and how long does delivery take?",
+     "Yes. K. K. Impex delivers all over India. Delivery usually takes 1–3 days. Share your city when you enquire."),
+    ("What payment methods does K. K. Impex accept?",
+     "Payment is in advance, by UPI or bank transfer."),
+    ("Can I get samples?",
+     "Yes. Paid samples are available. Ask on WhatsApp for the products and sizes you want to try."),
+    ("What are the business hours?",
+     f"{HOURS}."),
     ("Since when has K. K. Impex been in business?",
      "K. K. Impex was established in 2008 by Mr. Darshan Khandelwal."),
-    ("Does K. K. Impex deliver across India?",
-     "Yes. K. K. Impex supplies buyers across India and also handles imports. Share your city when you enquire."),
-    ("Does K. K. Impex sell in bulk only, or also retail?",
-     "K. K. Impex is mainly a wholesaler and distributor, and it also does retail supply."),
     ("How does K. K. Impex check product quality?",
-     "Products are sourced from reliable international suppliers and tested in-house before supply."),
+     "Products are quality checked before supply."),
     ("Does K. K. Impex keep ready stock?",
-     "K. K. Impex has its own staffed warehouse with separate storage sections for products. Ask on WhatsApp to confirm current availability."),
+     "Yes. K. K. Impex keeps ready stock in its own staffed warehouse, with separate storage sections for products. "
+     "Ask on WhatsApp to confirm current availability."),
     ("How can I download the K. K. Impex catalogue?",
      "Use any “Download Catalogue” button on this website. The catalogue is a PDF that shows all products with photos."),
     ("What is the difference between F nails (18 gauge) and T series (16 gauge) brad nails?",
@@ -444,21 +516,22 @@ def main():
               "ICON_WA": ICONS["wa"], "ICON_PHONE": ICONS["phone"], "ICON_MAIL": ICONS["mail"],
               "ICON_DOWNLOAD": ICONS["download"], "ICON_SEARCH": ICONS["search"], "ICON_PIN": ICONS["pin"],
               "ICON_SHIELD": ICONS["shield"], "ICON_WAREHOUSE": ICONS["warehouse"], "ICON_GLOBE": ICONS["globe"],
-              "ICON_BOXES": ICONS["boxes"], "ICON_BAG": ICONS["bag"], "ICON_BOOK": ICONS["book"]}
+              "ICON_BOXES": ICONS["boxes"], "ICON_BAG": ICONS["bag"], "ICON_BOOK": ICONS["book"],
+              "ICON_TRUCK": ICONS["truck"], "ICON_CLOCK": ICONS["clock"], "HOURS": esc(HOURS), "HOURS_SHORT": esc(HOURS_SHORT),
+              "ORDERING": ordering_block(), "STRONG_POINTS": strong_points(),
+              "STRONG_POINTS_LIGHT": strong_points(light=True), "BUYERS": buyers()}
 
     def crumb(name, rel):
         return [("Home", SITE_URL), (name, SITE_URL + rel)]
 
     # Home
-    featured_ids = ["soss-hinge", "zinc-alloy-d-nut", "jcb-pan-head-allen-bolt", "chip-board-screws",
-                    "f-nails-brad-nails-18-gauge", "telescopic-channels", "roller-catcher", "tee-nuts"]
     t = dict(common, GROUP_CARDS=group_cards(""),
-             FEATURED="\n".join(product_card(BY_ID[i], "") for i in featured_ids))
+             FEATURED="\n".join(product_card(BY_ID[i], "") for i in TOP_SELLERS))
     write("index.html", page(
         path="index.html", active="index",
         title="Furniture Fasteners Wholesaler in Jaipur | K. K. Impex",
-        description="K. K. Impex, Jaipur: wholesaler and distributor of furniture fasteners and fittings since 2008. "
-                    "Screws, D nuts, Allen bolts, soss hinges, brad nails.",
+        description="K. K. Impex, Jaipur: wholesaler, distributor and importer of furniture fasteners and fittings "
+                    "since 2008. Screws, D nuts, Allen bolts, soss hinges.",
         head_extra='<link rel="preload" as="image" href="img/hero.webp" type="image/webp" fetchpriority="high">\n',
         body=render_template("index.html", t)))
     pages.append(("", "1.0"))
@@ -467,8 +540,8 @@ def main():
     write("about.html", page(
         path="about.html", active="about",
         title="About K. K. Impex | Furniture Hardware Supplier, Jaipur",
-        description="K. K. Impex was established in 2008 in Jaipur by Mr. Darshan Khandelwal. Wholesaler and "
-                    "distributor of furniture fasteners and fittings.",
+        description="K. K. Impex was established in 2008 in Jaipur by Mr. Darshan Khandelwal. Wholesaler, "
+                    "distributor and importer of furniture fasteners and fittings.",
         schema=[breadcrumb_schema(crumb("About Us", "about.html")),
                 {"@type": "AboutPage", "url": SITE_URL + "about.html", "about": {"@id": ORG_ID}}],
         body=render_template("about.html", common)))
@@ -478,8 +551,8 @@ def main():
     write("services.html", page(
         path="services.html", active="services",
         title="Services – Wholesale Furniture Fittings | K. K. Impex",
-        description="Wholesale and retail supply of furniture fasteners and fittings from Jaipur: quality sourcing, "
-                    "warehousing, pan-India supply, imports and product guidance.",
+        description="Wholesale supply of furniture fasteners and fittings from Jaipur: quality-checked ready stock, "
+                    "pan-India delivery in 1–3 days, paid samples, guidance.",
         schema=[breadcrumb_schema(crumb("Services", "services.html"))],
         body=render_template("services.html", common)))
     pages.append(("services.html", "0.7"))
@@ -510,8 +583,8 @@ def main():
     write("faq.html", page(
         path="faq.html", active="faq",
         title="FAQ – Furniture Fasteners Supplier Jaipur | K. K. Impex",
-        description="Answers about K. K. Impex, Jaipur: products, sizes, quotes on WhatsApp, pan-India supply, "
-                    "the catalogue, and brad nail gauges.",
+        description="Answers about K. K. Impex, Jaipur: products, sizes, minimum order, payment, samples, "
+                    "delivery in 1–3 days, hours and brad nail gauges.",
         schema=[breadcrumb_schema(crumb("FAQ", "faq.html")), faq_schema],
         body=render_template("faq.html", dict(common, FAQ_ITEMS=faq_html))))
     pages.append(("faq.html", "0.8"))
@@ -558,11 +631,16 @@ def main():
              "## Company facts", "",
              f"- Name: {NAME}", "- Proprietor: Mr. Darshan Khandelwal", "- Established: 2008",
              f"- Location: {CITY}, India", f"- Tagline: {TAGLINE}",
-             "- Business: Wholesaler and distributor of furniture fasteners and fittings; also does retail",
-             "- Quality: Products are sourced from reliable international suppliers and tested in-house before supply",
-             "- Warehouse: Own staffed warehouse with separate storage sections for products",
-             "- Network: Supplies buyers across India and handles imports",
-             "- Prices: Not published; shared on enquiry", "",
+             "- Business: Wholesaler, distributor and importer of furniture fasteners and fittings",
+             "- Quality: Products are quality checked before supply",
+             "- Warehouse: Own staffed warehouse with separate storage sections; ready stock",
+             f"- Business hours: {HOURS}"]
+    lines += [f"- {k}: {v}" for k, v in ORDERING if k != "Business hours"]
+    lines += ["- Prices: Not published; shared on enquiry",
+              "- Also supplies: Industrial staples (no product page – ask on WhatsApp)", "",
+              "## Why buyers choose K. K. Impex", ""]
+    lines += [f"- {t}: {x}" for _, t, x in STRONG_POINTS]
+    lines += ["", "## Who K. K. Impex supplies", ""] + [f"- {b}" for b in BUYERS] + ["",
              "## Contact", "",
              f"- Phone: {PHONE}", f"- WhatsApp: {WA}", f"- Email: {EMAIL}",
              f"- Catalogue (PDF): {SITE_URL}{CATALOGUE}", f"- Contact page: {SITE_URL}contact.html", "",
@@ -634,8 +712,8 @@ def build_product(p, common):
   <div class="container">
     {crumbs_html(trail_rel)}
     <p class="eyebrow">{esc(g["name"])}</p>
-    <h1>{esc(n)}</h1>
-    <p class="lead">Wholesale and retail supply of {esc(n)}. {esc(SUMMARY_PAGE)}</p>
+    <h1>{title_nb(n)}</h1>
+    <p class="lead">Wholesale supply of {esc(n)}. {esc(SUMMARY_PAGE)}</p>
   </div>
 </section>
 <section class="section">
@@ -653,7 +731,7 @@ def build_product(p, common):
         <tr><th scope="row">Price</th><td>On enquiry – share quantity for a quote</td></tr>
       </table>
       <h2>Get a quote for {esc(n)}</h2>
-      <p class="muted">Wholesale and retail enquiries are welcome. Send the size and quantity you need.</p>
+      <p class="muted">Send the size, quantity and your city. We reply with price and availability.</p>
       <div class="btn-row">
         <a class="btn btn--wa btn--magnetic" href="{esc(wa_link(enquiry_text(n)))}" target="_blank" rel="noopener">{ICONS["wa"]}Enquire on WhatsApp</a>
         <a class="btn btn--line" href="{TEL}">{ICONS["phone"]}Call {PHONE}</a>
