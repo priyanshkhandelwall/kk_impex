@@ -93,6 +93,16 @@ def clean(img):
         img.thumbnail((2400, 2400), Image.LANCZOS)
     a = np.asarray(img).astype(np.float32)
     h, w = a.shape[:2]
+    # Busy backdrop (cardboard box, desk, shop floor): background removal would wash the photo out, so keep the
+    # photo as it is, centred on the white square. "Busy" = most of the photo's border is not light and neutral.
+    b = max(4, min(h, w) // 25)
+    ring = np.concatenate([a[:b].reshape(-1, 3), a[-b:].reshape(-1, 3), a[:, :b].reshape(-1, 3), a[:, -b:].reshape(-1, 3)])
+    light = (ring.min(axis=1) > 150) & (ring.max(axis=1) - ring.min(axis=1) < 40)
+    if light.mean() < 0.4:
+        side = int(max(h, w) * 1.04)
+        canvas = Image.new("RGB", (side, side), (255, 255, 255))
+        canvas.paste(img, ((side - w) // 2, (side - h) // 2))
+        return canvas
     # Divide out the uneven backdrop, so the backdrop becomes white and the product keeps its shading.
     a = np.clip(a / np.maximum(background(a), 1) * 255, 0, 255)
     diff = 255 - a.min(axis=2)

@@ -27,7 +27,7 @@
 - Bulk / wholesale prices: Wholesale prices for bulk orders. Prices are shared on enquiry.
 - Fast delivery: Delivered all over India, usually in 1–3 days.
 - Quality checked: Products are checked before supply.
-- Wide range (27+ products): Screws, bolts, D nuts, hinges, channels, nails, pins and dowels.
+- Wide range (51+ products): Screws, bolts, D nuts, hinges, nails, pins, pneumatic tools and bed fittings.
 - In business since 2008: Established in 2008 by Mr. Darshan Khandelwal.
 
 ## Who K. K. Impex supplies
@@ -56,6 +56,8 @@
 - [Chip Board Screws](https://priyanshkhandelwall.github.io/kk_impex/products/chip-board-screws.html) – Zinc plated and black finish
 - [Truss Head Screws](https://priyanshkhandelwall.github.io/kk_impex/products/truss-head-screws.html) – 4 mm and 5 mm, Black and zinc finish
 - [Screws](https://priyanshkhandelwall.github.io/kk_impex/products/screws.html)
+- [Confirmat Screw](https://priyanshkhandelwall.github.io/kk_impex/products/confirmat-screw.html) – 50 mm, Mild steel
+- [Minifix Cam and Screw Set](https://priyanshkhandelwall.github.io/kk_impex/products/minifix-cam-screw-set.html) – 3-piece set: screw, cam and nut, 50 mm screw, Mild steel
 
 ### Bolts & Keys
 
@@ -65,6 +67,8 @@
 - [Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/allen-bolts.html)
 - [CSK Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/csk-allen-bolts.html)
 - [Allen Key](https://priyanshkhandelwall.github.io/kk_impex/products/allen-key.html) – All sizes
+- [Double Open End Spanner](https://priyanshkhandelwall.github.io/kk_impex/products/double-open-end-spanner.html) – 12 x 13, 14 x 15, 16 x 17, 20 x 22 mm, Carbon steel, 15 degree offset jaws
+- [Full Thread Stud Pin](https://priyanshkhandelwall.github.io/kk_impex/products/full-thread-stud-pin.html) – 6 mm and 8 mm, 25 to 38 mm long, Grade 4.6, yellow zinc
 
 ### D Nuts & Tee Nuts
 
@@ -72,6 +76,11 @@
 - [Zinc Alloy D-Nut](https://priyanshkhandelwall.github.io/kk_impex/products/zinc-alloy-d-nut.html) – M4 to M10
 - [D Nut Without Collar](https://priyanshkhandelwall.github.io/kk_impex/products/d-nut-without-collar.html)
 - [Tee Nuts](https://priyanshkhandelwall.github.io/kk_impex/products/tee-nuts.html) – M4 to M10
+- [Furniture Barrel Nut](https://priyanshkhandelwall.github.io/kk_impex/products/furniture-barrel-nut.html) – M6, 12 mm long, Yellow zinc
+- [Rivet Nut](https://priyanshkhandelwall.github.io/kk_impex/products/rivet-nut.html) – M8, Flat head, Mild steel
+- [JCB Female Nut](https://priyanshkhandelwall.github.io/kk_impex/products/jcb-female-nut.html) – M6, 10 mm outer diameter, 12 mm long, Nickel, golden and black finish
+- [Male Female Jointing Nut](https://priyanshkhandelwall.github.io/kk_impex/products/male-female-jointing-nut.html) – M16, 35 mm, Black oxide
+- [Three Hole Tee Nut](https://priyanshkhandelwall.github.io/kk_impex/products/three-hole-tee-nut.html) – M8, Polished
 
 ### Hinges, Catchers & Channels
 
@@ -81,6 +90,8 @@
 - [Under Mount Channel / Quadro Channel](https://priyanshkhandelwall.github.io/kk_impex/products/under-mount-channel-quadro-channel.html)
 - [Telescopic Channels](https://priyanshkhandelwall.github.io/kk_impex/products/telescopic-channels.html)
 - [Hidden Shelf Support](https://priyanshkhandelwall.github.io/kk_impex/products/hidden-shelf-support.html)
+- [Iron Cross Hinge](https://priyanshkhandelwall.github.io/kk_impex/products/iron-cross-hinge.html) – Iron, polished golden finish
+- [Toggle Latch](https://priyanshkhandelwall.github.io/kk_impex/products/toggle-latch.html) – 50 mm, Spring toggle with lock, Holds up to 50 kg
 
 ### Nails, Pins & Tools
 
@@ -88,12 +99,31 @@
 - [F Nails / Brad Nails 18 Gauge](https://priyanshkhandelwall.github.io/kk_impex/products/f-nails-brad-nails-18-gauge.html) – All sizes
 - [80 Series Staple Pins](https://priyanshkhandelwall.github.io/kk_impex/products/80-series-staple-pins.html)
 - [100 Series U Pins](https://priyanshkhandelwall.github.io/kk_impex/products/100-series-u-pins.html) – 25 mm to 50 mm length
-- [Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/nailer.html)
 - [Screw Driver Bits](https://priyanshkhandelwall.github.io/kk_impex/products/screw-driver-bits.html)
+- [1013 Staple Pins](https://priyanshkhandelwall.github.io/kk_impex/products/1013-staple-pins.html) – 10 J series, 5000 pins per box
+- [2308 Staple Pins](https://priyanshkhandelwall.github.io/kk_impex/products/2308-staple-pins.html) – 23/8, Galvanized
 
 ### Wood Fittings
 
 - [Wooden Dowels](https://priyanshkhandelwall.github.io/kk_impex/products/wooden-dowels.html)
+
+### Pneumatic Tools & Spares
+
+- [Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/nailer.html)
+- [Mars T50 Pneumatic Brad Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/mars-t50-brad-nailer.html) – 16 gauge T series nails, 15-50 mm, Strip magazine, 70 psi
+- [N851 Pneumatic Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/n851-pneumatic-nailer.html) – 100 series pins up to 50 mm, Strip magazine, 80 psi, 1/4 inch air inlet
+- [Mars F30T Brad Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/mars-f30t-brad-nailer.html) – 18 gauge F series nails up to 32 mm, Strip magazine, 70 psi, 1.0 kg
+- [Mars F50 Brad Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/mars-f50-brad-nailer.html) – 18 gauge F series nails up to 50 mm, Strip magazine, 70 psi, 1.2 kg
+- [Meite V1015B V Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/meite-v1015b-v-nailer.html) – 23 gauge V nails, 8-20 mm, 70 psi, 6 CFM, Magnesium body, 1.2 kg
+- [Automatic Sofa Decorative Pin Nailer](https://priyanshkhandelwall.github.io/kk_impex/products/automatic-sofa-pin-nailer.html) – 18 gauge decorative pins, 70 psi
+- [Meite Sofa Deco Nailer with Pad](https://priyanshkhandelwall.github.io/kk_impex/products/meite-sofa-deco-nailer.html) – 18 gauge, 80 psi, 1.2 kg
+- [8016 Pneumatic Stapler](https://priyanshkhandelwall.github.io/kk_impex/products/8016-pneumatic-stapler.html) – 80 series staple pins, 6-16 mm, 21 gauge, 50 psi, 1/4 inch air inlet
+- [Meite HM515 Manual Tacker](https://priyanshkhandelwall.github.io/kk_impex/products/meite-hm515-manual-tacker.html) – 8-14 mm staples, Depth adjustment, front loading, No air supply needed
+- [Pneumatic Nailer Spare Parts](https://priyanshkhandelwall.github.io/kk_impex/products/pneumatic-nailer-spare-parts.html) – Piston, bumper and rings, For Mars and Meite F30, F50, T50 and 100/50 guns
+
+### Bed Fittings
+
+- [Hydraulic Bed Lift Mechanism](https://priyanshkhandelwall.github.io/kk_impex/products/hydraulic-bed-lift.html) – 1500 mm, Gas pump rated 150 kg, Powder coated, sold per pair
 
 ## Pages
 

@@ -21,6 +21,13 @@ confirmed, the website leaves it out instead of guessing.
       Nailer (new photo was taken inside its box), Tee Nuts, Iron D Nut, JCB / Pan Head Allen Bolt and Dry Wall Screws
       (new photos were less sharp), plus the 8 products with no new photo. Re-shoot on a plain white sheet, in focus,
       then run `python tools/process_photos.py --keep-sharper` (see `photos-new/README.md`).
+      The 24 products added from IndiaMART (Dec 2026) all have the owner's IndiaMART photos. These were shot in a box or
+      on a busy background, so they are shown as framed photos, not cut out on white – re-shoots would help:
+      Mars T50, Mars F30T and Mars F50 brad nailers, N851 nailer, Meite V1015B V nailer, Automatic Sofa Decorative Pin
+      Nailer, Meite Sofa Deco Nailer, 8016 Pneumatic Stapler, Hydraulic Bed Lift Mechanism.
+- [ ] **"Also industrial staples" note** – the Nails, Pins & Tools card and `llms.txt` still say industrial staples have
+      no product page. The new 1013 Staple Pins (10 J series) may be what this meant: confirm with the owner, then
+      update or remove the `note` in `js/products.js` and the line in `llms.txt` (`tools/build_products.py`).
 - [ ] **Real customer reviews** – only after the owner collects genuine reviews (e.g. on Google Business Profile).
       Never invent or paraphrase them.
 

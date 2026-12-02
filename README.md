@@ -7,7 +7,7 @@ Plain HTML, CSS and vanilla JavaScript. No framework, no build step, no paid ser
 
 ```
 index.html about.html services.html products.html faq.html contact.html 404.html   ← generated
-products/<slug>.html          ← 27 generated product pages
+products/<slug>.html          ← one generated page per product
 css/style.css  js/main.js     ← design + behaviour (edit directly)
 js/products.js                ← ALL product data (single source of truth)
 img/products/*.webp|.jpg      ← product photos (cropped from the catalogue)

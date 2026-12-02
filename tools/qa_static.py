@@ -10,7 +10,15 @@ EXPECTED = ["Dry Wall Screws", "Chip Board Screws", "Truss Head Screws", "Screws
             "Iron D Nut", "Zinc Alloy D-Nut", "D Nut Without Collar", "Tee Nuts", "Soss Hinge", "Roller Catcher",
             "Push Open Catcher", "Under Mount Channel / Quadro Channel", "Telescopic Channels", "Hidden Shelf Support",
             "T Series / 16 Gauge Brad Nails", "F Nails / Brad Nails 18 Gauge", "80 Series Staple Pins",
-            "100 Series U Pins", "Nailer", "Screw Driver Bits", "Wooden Dowels"]
+            "100 Series U Pins", "Nailer", "Screw Driver Bits", "Wooden Dowels",
+            # added Dec 2026 from the owner's IndiaMART catalogue
+            "Confirmat Screw", "Minifix Cam and Screw Set", "Double Open End Spanner", "Full Thread Stud Pin",
+            "Furniture Barrel Nut", "Rivet Nut", "JCB Female Nut", "Male Female Jointing Nut", "Three Hole Tee Nut",
+            "Iron Cross Hinge", "Toggle Latch", "Hydraulic Bed Lift Mechanism", "1013 Staple Pins", "2308 Staple Pins",
+            "Mars T50 Pneumatic Brad Nailer", "N851 Pneumatic Nailer", "Mars F30T Brad Nailer", "Mars F50 Brad Nailer",
+            "Meite V1015B V Nailer", "Automatic Sofa Decorative Pin Nailer", "Meite Sofa Deco Nailer with Pad",
+            "8016 Pneumatic Stapler", "Meite HM515 Manual Tacker", "Pneumatic Nailer Spare Parts"]
+N = len(EXPECTED)
 res = []
 
 
@@ -23,7 +31,8 @@ src = open("js/products.js", encoding="utf-8").read()
 data = json.loads(src[src.index("=", src.index("window.KK_DATA =")) + 1: src.rindex("}") + 1])
 names = [p["name"] for p in data["products"]]
 GROUPS_BY_ID = {g["id"]: g["name"] for g in data["groups"]}
-check("1. 27 products, names match Section 3", sorted(names) == sorted(EXPECTED) and len(names) == 27,
+check(f"1. {N} products, names match the expected list; plain characters only in names",
+      sorted(names) == sorted(EXPECTED) and len(names) == N and all(ord(c) < 128 for n in names for c in n),
       f"{len(names)} products")
 
 htmls = sorted(f.replace(os.sep, "/") for f in glob.glob("*.html") + glob.glob("products/*.html"))
@@ -38,7 +47,7 @@ def hits(pat):
 
 
 check("3. No 'K STAR' anywhere", not hits(r"k\s*-?\s*star"), str(hits(r"k\s*-?\s*star")))
-check("4a. No 'Rivet Nuts' / 'Wodden'", not hits(r"rivet|wodden"), str(hits(r"rivet|wodden")))
+check("4a. No 'Wodden' misspelling", not hits(r"wodden"), str(hits(r"wodden")))
 bad = r"₹|\brs\.?\s*\d|testimonial|aggregateRating|\"review\"|\"offers\"|\"price\"|\"brand\"|fonts\.googleapis|fonts\.gstatic|happy customers|\d+\+ (clients|customers|years)"
 check("4b. No prices / testimonials / ratings / brand / Google Fonts / '+ customers' numbers", not hits(bad), str(hits(bad)))
 
@@ -313,8 +322,10 @@ check("B13. Services: subtitle + the 6 service cards",
 check("P1. About: no 'Why choose us' section; 'Our approach' keeps its 3 cards",
       "Why choose us" not in ab and "Six reasons" not in ab
       and len(re.findall(r"<h3>", section("about.html", "Our approach"))) == 3)
-check("P2. Home range heading 'Six product groups' under eyebrow 'Our range'",
-      '<p class="eyebrow">Our range</p>\n      <h2>Six product groups</h2>' in home)
+WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+G_WORD = WORDS[len(data["groups"])].capitalize()
+check(f"P2. Home range heading '{G_WORD} product groups' (from the data) under eyebrow 'Our range'",
+      f'<p class="eyebrow">Our range</p>\n      <h2>{G_WORD} product groups</h2>' in home)
 slash_bad = [f for f in htmls if re.search(r"<(h1|h2|h3)[^>]*>(?:<a [^>]*>)?[^<]* / ", allt[f])]
 nb_left = [f for f in htmls + ["tools/build_products.py"] if "title_nb" in allt.get(f, "")]
 check("P3. Product names in headings: no forced last-two-words rule; '/' tied to both neighbours (&nbsp;/&nbsp;)",
@@ -340,9 +351,9 @@ check("P7. FAQ answers name K. K. Impex instead of 'it'",
       not it_bad and "Contact K. K. Impex on WhatsApp or call" in faq, str(it_bad))
 cf = allt["contact.html"]
 form_html = cf[cf.index("<form"):cf.index("</form>")]
-check("P8. Contact form: grouped checkbox chips (27, in 6 groups), no multi-select or Ctrl hint",
+check(f"P8. Contact form: grouped checkbox chips ({N}, in {len(data['groups'])} groups), no multi-select or Ctrl hint",
       "<select" not in form_html and "Ctrl" not in form_html
-      and form_html.count('<input type="checkbox" name="products"') == len(names) and form_html.count('class="pgroup"') == 6)
+      and form_html.count('<input type="checkbox" name="products"') == len(names) and form_html.count('class="pgroup"') == len(data["groups"]))
 pr_hero = allt["products.html"][allt["products.html"].index('<section class="page-hero'):allt["products.html"].index("</section>")]
 check("P9. Products hero: photo collage (4 product images) on the right, Home hero plate style",
       'class="hero-collage plate"' in pr_hero and pr_hero.count('class="collage-tile"') == 4)
@@ -367,7 +378,7 @@ for p in data["products"]:
         img_bad.append((p["image"] + ".webp", os.path.getsize(p["image"] + ".webp") // 1024))
 with Image.open("img/hero.webp") as im:
     hero_w = im.size[0]
-check("6. 27 product images 800x800 WebP (<80 KB) + 400 px WebP + JPG; hero 1600 px wide",
+check(f"6. {N} product images 800x800 WebP (<80 KB) + 400 px WebP + JPG; hero 1600 px wide",
       not img_bad and hero_w == 1600, str(img_bad[:5]))
 
 check("7. Catalogue PDF present", os.path.exists("assets/KK_Impex_Catalogue.pdf"),
@@ -401,14 +412,14 @@ bots = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBo
         "Google-Extended", "Bingbot", "Applebot-Extended"]
 check("15d. robots.txt allows AI crawlers + sitemap line",
       all(f"User-agent: {b}\nAllow: /" in rb for b in bots) and f"Sitemap: {SITE_URL}sitemap.xml" in rb)
-check("15e. llms.txt links all 27 product pages",
-      sum(f"{SITE_URL}products/{p['id']}.html" in allt["llms.txt"] for p in data["products"]) == 27)
+check(f"15e. llms.txt links all {N} product pages",
+      sum(f"{SITE_URL}products/{p['id']}.html" in allt["llms.txt"] for p in data["products"]) == N)
 check("16a. Every JSON-LD block parses", not ld_bad, f"{ld_ok} blocks OK {ld_bad}")
 nap_bad = [f for f in htmls if not all(x in allt[f] for x in ("K. K. Impex", "+91 98294 33384", "Jaipur, Rajasthan", "+91-98294-33384"))]
 check("16b. NAP on every page (K. K. Impex / +91 98294 33384 / Jaipur, Rajasthan) + schema phone", not nap_bad, str(nap_bad))
 pr = allt["products.html"]
-check("17. No-JS: all 27 product names + cards in products.html source",
-      all(n.replace("&", "&amp;") in pr for n in names) and pr.count('class="pcard"') == 27)
+check(f"17. No-JS: all {N} product names + cards in products.html source",
+      all(n.replace("&", "&amp;") in pr for n in names) and pr.count('class="pcard"') == N)
 types = {}
 for f, p in parsed.items():
     for b in p.ld:

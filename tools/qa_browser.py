@@ -8,6 +8,13 @@ sys.path.insert(0, "tools")
 from config import SITE_URL
 
 BASE = "http://127.0.0.1:8000/"
+# expected counts come from the product data
+import json
+_src = open("js/products.js", encoding="utf-8").read()
+DATA = json.loads(_src[_src.index("=", _src.index("window.KK_DATA =")) + 1: _src.rindex("}") + 1])
+N = len(DATA["products"])
+IN_GROUP = {g["id"]: sum(p["group"] == g["id"] for p in DATA["products"]) for g in DATA["groups"]}
+N_ALLEN = sum("allen" in p["name"].lower() for p in DATA["products"])
 SHOTS = os.environ.get("QA_SHOTS", os.path.join(os.environ.get("TEMP", "."), "kk-impex-qa"))   # screenshots (not committed)
 os.makedirs(SHOTS, exist_ok=True)
 PAGES = sorted(f.replace(os.sep, "/") for f in glob.glob("*.html") + glob.glob("products/*.html"))
@@ -219,7 +226,7 @@ async def main():
         await pg.fill("#product-search", "zzz")
         empty = await pg.is_visible("#no-results")
         await pg.fill("#product-search", "")
-        check("8a. Filter chips + live search", n_all == 27 and n_d == 4 and hash_ == "#group=d-nuts-tee-nuts" and n_s == 5 and empty,
+        check("8a. Filter chips + live search", n_all == N and n_d == IN_GROUP["d-nuts-tee-nuts"] and hash_ == "#group=d-nuts-tee-nuts" and n_s == N_ALLEN and empty,
               f"all={n_all} dnuts={n_d} hash={hash_} 'allen'={n_s} empty-state={empty}")
         await pg.goto(BASE + "products.html#group=screws")
         n_screws = await visible_cards(pg)
@@ -228,7 +235,7 @@ async def main():
         await pg.click('a.gcard[href="products.html#group=wood-fittings"]')
         await pg.wait_for_load_state("load")
         n_wood = await visible_cards(pg)
-        check("8b. Deep links #group=… (direct + from Home card)", n_screws == 4 and pressed == "true" and n_wood == 1,
+        check("8b. Deep links #group=… (direct + from Home card)", n_screws == IN_GROUP["screws"] and pressed == "true" and n_wood == IN_GROUP["wood-fittings"],
               f"screws={n_screws} wood via home={n_wood}")
 
         await pg.goto(BASE + "products.html")
@@ -341,8 +348,8 @@ async def main():
         for v in ("Soss Hinge", "Zinc Alloy D-Nut", "Nailer", "Nailer"):
             await fr.locator(f'.pchk:has(input[value="{v}"])').click()
         ticked = await frame.evaluate("[...document.querySelectorAll('input[name=products]:checked')].map(i => i.value)")
-        check("9e. Contact form: 27 tap-to-select product chips (no multi-select); tapping ticks and un-ticks",
-              n_chips == 27 and no_select and ticked == ["Zinc Alloy D-Nut", "Soss Hinge"], f"chips={n_chips} ticked={ticked}")
+        check(f"9e. Contact form: {N} tap-to-select product chips (no multi-select); tapping ticks and un-ticks",
+              n_chips == N and no_select and ticked == ["Zinc Alloy D-Nut", "Soss Hinge"], f"chips={n_chips} ticked={ticked}")
         await fr.locator("#f-qty").fill("500 pcs")
         await fr.locator('button[value="whatsapp"]').click()
         opened = await frame.evaluate("window.__opened")
@@ -418,7 +425,7 @@ async def main():
         txt = await np_.inner_text("main")
         await np_.goto(BASE + "index.html")
         op = await np_.evaluate("getComputedStyle(document.querySelector('.gcard')).opacity")
-        check("17. No-JS: all 27 product cards visible and readable", vis == 27 and "Wooden Dowels" in txt and op == "1", f"visible={vis}")
+        check(f"17. No-JS: all {N} product cards visible and readable", vis == N and "Wooden Dowels" in txt and op == "1", f"visible={vis}")
         await nj.close()
         await b.close()
     print(f"\nSUMMARY: {sum(res)} / {len(res)} passed")

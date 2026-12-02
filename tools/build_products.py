@@ -88,6 +88,13 @@ def load_data():
 GROUP_LIST, GROUPS, PRODUCTS = load_data()
 BY_ID = {p["id"]: p for p in PRODUCTS}
 COUNT = len(PRODUCTS)
+GROUP_COUNT = len(GROUP_LIST)
+NUM_WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+GROUPS_WORD = NUM_WORDS[GROUP_COUNT] if GROUP_COUNT < len(NUM_WORDS) else str(GROUP_COUNT)
+
+
+def and_list(items, sep=", "):
+    return items[0] if len(items) == 1 else sep.join(items[:-1]) + (";" if sep == "; " else "") + " and " + items[-1]
 
 
 # The six strong points (Home "Why K. K. Impex" and About "Why choose us"): (icon, title, text)
@@ -96,7 +103,7 @@ STRONG_POINTS = [
     ("tag", "Bulk / wholesale prices", "Wholesale prices for bulk orders. Prices are shared on enquiry."),
     ("truck", "Fast delivery", "Delivered all over India, usually in 1–3 days."),
     ("shield", "Quality checked", "Products are checked before supply."),
-    ("grid", f"Wide range ({COUNT}+ products)", "Screws, bolts, D nuts, hinges, channels, nails, pins and dowels."),
+    ("grid", f"Wide range ({COUNT}+ products)", "Screws, bolts, D nuts, hinges, nails, pins, pneumatic tools and bed fittings."),
     ("calendar", "In business since 2008", "Established in 2008 by Mr. Darshan Khandelwal."),
 ]
 
@@ -467,7 +474,8 @@ def write(rel, content):
 FAQS = [
     ("Where can I buy furniture fasteners wholesale?",
      "K. K. Impex is a wholesaler, distributor and importer of furniture fasteners and fittings, established in 2008. "
-     "K. K. Impex supplies screws, Allen bolts, D nuts, tee nuts, soss hinges, catchers, drawer channels, brad nails, staple pins and wooden dowels. "
+     "K. K. Impex supplies screws, Allen bolts, D nuts, tee nuts, soss hinges, catchers, drawer channels, brad nails, staple pins, "
+     "wooden dowels, pneumatic nailers and staplers, and hydraulic bed lifts. "
      "Contact K. K. Impex on WhatsApp or call +91 98294 33384."),
     ("Does K. K. Impex supply soss hinges, D nuts and brad nails?",
      "Yes. K. K. Impex supplies Soss Hinges (sizes 13x45, 16x60, 19x95 and 25x118), Iron D Nuts, Zinc Alloy D-Nuts, "
@@ -475,8 +483,9 @@ FAQS = [
     ("What sizes of zinc alloy D nuts are available?",
      "Zinc Alloy D-Nuts are available from M4 to M10. Iron D Nuts are available in M6, M8 and M10."),
     ("What products does K. K. Impex sell?",
-     f"K. K. Impex lists {COUNT} products in six groups: Screws; Bolts &amp; Keys; D Nuts &amp; Tee Nuts; "
-     "Hinges, Catchers &amp; Channels; Nails, Pins &amp; Tools; and Wood Fittings. K. K. Impex also supplies industrial staples – ask on WhatsApp. "
+     f"K. K. Impex lists {COUNT} products in {GROUPS_WORD} groups: "
+     + and_list([esc(g["name"]) for g in GROUP_LIST], "; ")
+     + ". K. K. Impex also supplies industrial staples – ask on WhatsApp. "
      "The full list is on the Products page and in the catalogue."),
     ("Who does K. K. Impex supply?",
      "Furniture manufacturers, modular kitchen and wardrobe makers, carpenters and wood workshops, sofa and upholstery makers, "
@@ -524,6 +533,7 @@ def main():
     pages = []  # (rel path, sitemap priority)
     common = {"WA_LINK": WA_LINK, "TEL": TEL, "EMAIL": EMAIL, "PHONE": PHONE, "CATALOGUE": CATALOGUE,
               "SUMMARY": esc(SUMMARY_PAGE), "TAGLINE": esc(TAGLINE), "COUNT": str(COUNT), "MARQUEE": marquee(),
+              "GROUP_COUNT": str(GROUP_COUNT), "GROUPS_WORD": GROUPS_WORD, "GROUPS_WORD_CAP": GROUPS_WORD.capitalize(),
               "ICON_WA": ICONS["wa"], "ICON_PHONE": ICONS["phone"], "ICON_MAIL": ICONS["mail"],
               "ICON_DOWNLOAD": ICONS["download"], "ICON_SEARCH": ICONS["search"], "ICON_PIN": ICONS["pin"],
               "ICON_SHIELD": ICONS["shield"], "ICON_WAREHOUSE": ICONS["warehouse"], "ICON_GLOBE": ICONS["globe"],
