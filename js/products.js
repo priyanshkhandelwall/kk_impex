@@ -15,7 +15,7 @@ window.KK_DATA = {
   {"id": "hinges-catchers-channels", "name": "Hinges, Catchers & Channels", "icon": "hinge", "specs": "Soss hinges 13x45 to 25x118 · roller catchers in white zinc and brown", "blurb": "Soss hinges, catchers, drawer channels and hidden shelf supports."},
   {"id": "nails-pins-tools", "name": "Nails, Pins & Tools", "icon": "nail", "specs": "Brad nails 10 mm to 64 mm · U pins 25 mm to 50 mm", "note": "Also industrial staples – ask on WhatsApp", "blurb": "Brad nails, staple pins, U pins and screw driver bits."},
   {"id": "wood-fittings", "name": "Wood Fittings", "icon": "dowel", "specs": "Birch wood · 6 x 30 to 10 x 50 mm", "blurb": "Wooden dowels for aligned, glued furniture joints."},
-  {"id": "pneumatic-tools", "name": "Pneumatic Tools & Spares", "icon": "nail", "specs": "16, 18 and 23 gauge nailers · 70 to 80 psi", "blurb": "Pneumatic brad nailers, sofa and V nailers, staplers, a manual tacker and spare parts from Mars and Meite."},
+  {"id": "pneumatic-tools", "name": "Pneumatic Tools & Spares", "icon": "nail", "specs": "16, 18 and 23 gauge nailers · 50 to 80 psi", "blurb": "Pneumatic brad nailers, sofa and V nailers, staplers, a manual tacker and spare parts from Mars and Meite."},
   {"id": "bed-fittings", "name": "Bed Fittings", "icon": "boxes", "specs": "1500 mm · gas pump rated 150 kg", "blurb": "Hydraulic bed lift mechanisms for storage beds."}
 ],
 "products": [
