@@ -16,7 +16,9 @@ confirmed, the website leaves it out instead of guessing.
 - [ ] **GST number / GST invoice** – whether to show the GSTIN and mention GST invoices (Contact page, footer, schema `taxID`).
 - [ ] **Return / replacement policy** – then add an FAQ entry (`FAQS` in `tools/build_products.py`).
 - [ ] **Per-product sizes and finishes** – many products show "Available in multiple sizes – ask for details".
-      Add the confirmed sizes to `details` in `js/products.js`.
+      Add the confirmed sizes to `details` in `js/products.js`. Owner's answers added Dec 2026 (Soss Hinge, Iron D Nut,
+      Hanger Bolts, T Series nails, Wooden Dowels, Allen Key, Three Hole Tee Nut, 8016 Stapler, spare parts).
+      Button Head and CSK Allen Bolts: owner says button head is on order – unchanged for now.
 - [ ] **Better product photos** – 14 products now use the owner's photos (Dec 2026). Still on catalogue images:
       Nailer (new photo was taken inside its box), Tee Nuts, Iron D Nut, JCB / Pan Head Allen Bolt and Dry Wall Screws
       (new photos were less sharp), plus the 8 products with no new photo. Re-shoot on a plain white sheet, in focus,

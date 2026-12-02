@@ -27,7 +27,6 @@ Raw photos in this folder are not committed to git (see `.gitignore` here); only
 | `dry-wall-screws.jpg` | Dry Wall Screws | Screws |
 | `chip-board-screws.jpg` | Chip Board Screws | Screws |
 | `truss-head-screws.jpg` | Truss Head Screws | Screws |
-| `screws.jpg` | Screws | Screws |
 | `confirmat-screw.jpg` | Confirmat Screw | Screws |
 | `minifix-cam-screw-set.jpg` | Minifix Cam and Screw Set | Screws |
 | `hanger-bolts-stud.jpg` | Hanger Bolts / Stud | Bolts & Keys |

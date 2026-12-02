@@ -478,7 +478,7 @@ FAQS = [
      "wooden dowels, pneumatic nailers and staplers, and hydraulic bed lifts. "
      "Contact K. K. Impex on WhatsApp or call +91 98294 33384."),
     ("Does K. K. Impex supply soss hinges, D nuts and brad nails?",
-     "Yes. K. K. Impex supplies Soss Hinges (sizes 13x45, 16x60, 19x95 and 25x118), Iron D Nuts, Zinc Alloy D-Nuts, "
+     "Yes. K. K. Impex supplies Soss Hinges (sizes 13x45, 13x60, 16x60, 16x70, 19x95 and 25x118 mm), Iron D Nuts, Zinc Alloy D-Nuts, "
      "D Nuts Without Collar, Tee Nuts, T Series / 16 Gauge Brad Nails and F Nails / Brad Nails 18 Gauge."),
     ("What sizes of zinc alloy D nuts are available?",
      "Zinc Alloy D-Nuts are available from M4 to M10. Iron D Nuts are available in M6, M8 and M10."),

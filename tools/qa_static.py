@@ -5,7 +5,7 @@ from urllib.parse import unquote, urlparse
 sys.path.insert(0, "tools")
 from config import SITE_URL
 
-EXPECTED = ["Dry Wall Screws", "Chip Board Screws", "Truss Head Screws", "Screws", "Hanger Bolts / Stud",
+EXPECTED = ["Dry Wall Screws", "Chip Board Screws", "Truss Head Screws", "Hanger Bolts / Stud",
             "JCB / Pan Head Allen Bolt", "Button Head Allen Bolts", "Allen Bolts", "CSK Allen Bolts", "Allen Key",
             "Iron D Nut", "Zinc Alloy D-Nut", "D Nut Without Collar", "Tee Nuts", "Soss Hinge", "Roller Catcher",
             "Push Open Catcher", "Under Mount Channel / Quadro Channel", "Telescopic Channels", "Hidden Shelf Support",
