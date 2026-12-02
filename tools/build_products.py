@@ -203,9 +203,11 @@ def buyers():
     return "\n".join(f"<li>{esc(b)}</li>" for b in BUYERS)
 
 
-def ordering_block():
-    rows = "\n".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in ORDERING)
-    return f'<dl class="order-grid">\n{rows}\n</dl>'
+def ordering_block(skip=()):
+    items = [(k, v) for k, v in ORDERING if k not in skip]
+    rows = "\n".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in items)
+    five = " order-grid--5" if len(items) == 5 else ""
+    return f'<dl class="order-grid{five}">\n{rows}\n</dl>'
 
 
 def marquee():
@@ -597,7 +599,9 @@ def main():
                     "+91 98294 33384, or email darshan2k123@yahoo.com.",
         schema=[breadcrumb_schema(crumb("Contact", "contact.html")),
                 {"@type": "ContactPage", "url": SITE_URL + "contact.html", "about": {"@id": ORG_ID}}],
-        body=render_template("contact.html", dict(common, PRODUCT_OPTIONS=product_options()))))
+        # Contact leaves out Payment (kept on Services and in the FAQ)
+        body=render_template("contact.html", dict(common, PRODUCT_OPTIONS=product_options(),
+                                                  ORDERING=ordering_block(skip=("Payment",))))))
     pages.append(("contact.html", "0.8"))
 
     # 404 (absolute URLs: GitHub Pages serves it at any path depth)

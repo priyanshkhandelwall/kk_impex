@@ -24,6 +24,13 @@ def check(name, ok, info=""):
 LAYOUT_JS = r"""(w) => {
   const out = [], R = e => e.getBoundingClientRect(), vis = e => { const r = R(e); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; };
   const main = document.querySelector('main');
+  // every page container is centred: left gap = right gap (wide screens)
+  const vw = document.documentElement.clientWidth;
+  document.querySelectorAll('.container').forEach(c => {
+    if (!vis(c) || c.closest('[inert]')) return;
+    const r = R(c), l = r.left, rt = vw - r.right;
+    if (Math.abs(l - rt) > 2) out.push(`container not centred (${Math.round(l)} vs ${Math.round(rt)}): ${c.parentElement.className}`);
+  });
   // header must not overlap the first heading
   const hb = R(document.querySelector('.site-header')).bottom, h1 = document.querySelector('main h1');
   if (h1 && R(h1).top < hb) out.push('header overlaps h1');
@@ -68,9 +75,14 @@ LAYOUT_JS = r"""(w) => {
     const h2 = c.querySelector('h2'), lines = Math.round(R(h2).height / parseFloat(getComputedStyle(h2).lineHeight));
     if (w >= 1024 && lines > 2) out.push(`CTA heading ${lines} lines: ${h2.textContent}`);
   });
-  // stats strip: 4 equal tiles, text centred both ways; 1 row from 768 px, 2x2 below
+  // stats strip: 4 equal tiles, text centred both ways; 1 row from 768 px, 2x2 below;
+  // the grid spans the same content box as the hero (same left and right edges), centred on the page
   const trust = document.querySelectorAll('.trust li');
   if (trust.length) {
+    const ul = R(document.querySelector('.trust ul')), hc = document.querySelector('.hero .container'), hr = R(hc), cs = getComputedStyle(hc);
+    const hl = hr.left + parseFloat(cs.paddingLeft), hrr = hr.right - parseFloat(cs.paddingRight);
+    if (Math.abs(ul.left - hl) > 2 || Math.abs(ul.right - hrr) > 2) out.push(`stats grid edges ${Math.round(ul.left)}-${Math.round(ul.right)} vs hero ${Math.round(hl)}-${Math.round(hrr)}`);
+    if (Math.abs(ul.left - (vw - ul.right)) > 2) out.push(`stats grid not centred (${Math.round(ul.left)} vs ${Math.round(vw - ul.right)})`);
     const ws = [...trust].map(li => R(li).width), tops = new Set([...trust].map(li => Math.round(R(li).top)));
     if (Math.max(...ws) - Math.min(...ws) > 1) out.push('stats tiles unequal widths ' + ws.map(Math.round));
     if (tops.size !== (w >= 768 ? 1 : 2)) out.push('stats tiles rows = ' + tops.size);
@@ -82,6 +94,14 @@ LAYOUT_JS = r"""(w) => {
       if (Math.abs((y0 + y1) / 2 - (r.top + r.bottom) / 2) > 2) out.push('stats text not centred vertically: ' + li.textContent);
     });
   }
+  // 5 ordering cards: 3 + 2 with the second row centred (desktop), 2 + 2 + 1 centred (tablet), 1 column (phone)
+  document.querySelectorAll('.order-grid--5').forEach(g => {
+    const rows = {}, gr = R(g); [...g.children].forEach(c => (rows[Math.round(R(c).top)] ||= []).push(R(c)));
+    const counts = Object.values(rows).map(r => r.length).join(), want = w >= 1024 ? '3,2' : w >= 600 ? '2,2,1' : '1,1,1,1,1';
+    if (counts !== want) out.push(`ordering cards rows ${counts} (want ${want})`);
+    const last = Object.values(rows).pop(), l = Math.min(...last.map(r => r.left)) - gr.left, rr = gr.right - Math.max(...last.map(r => r.right));
+    if (Math.abs(l - rr) > 2) out.push(`ordering cards last row not centred (${Math.round(l)} vs ${Math.round(rr)})`);
+  });
   // who we supply: 4 + 3 with the second row centred (desktop), 2 columns with the last tile centred (below)
   const who = document.querySelector('.who');
   if (who) {
@@ -125,7 +145,7 @@ async def main():
 
         # --- 10/11: overflow + console errors + layout audit on every page at every breakpoint
         errors, overflow, layout, broken_img = [], [], [], []
-        for w in (360, 390, 768, 1024, 1440):
+        for w in (360, 390, 768, 1024, 1280, 1440, 1680, 1920, 2560):
             ctx = await b.new_context(viewport={"width": w, "height": 900})
             # 404.html uses absolute live URLs: serve those from the local build instead
             await ctx.route(SITE_URL + "**", serve_local)
@@ -146,11 +166,11 @@ async def main():
                 layout += [(w, f, x) for x in await pg.evaluate(LAYOUT_JS, w)]
                 broken_img += [(w, f, x) for x in await pg.evaluate(
                     "[...document.images].filter(i => !i.naturalWidth).map(i => i.currentSrc || i.src)")]
-                if f in MAIN_PAGES and w in (390, 1440):
+                if f in MAIN_PAGES and w in (390, 1440) or (f == "index.html" and w in (1920, 2560)):
                     await pg.screenshot(path=os.path.join(SHOTS, f"{f[:-5]}-{w}.png"), full_page=True)
             await ctx.close()
-        check("10. No horizontal scroll at 360/390/768/1024/1440 on all pages", not overflow, str(overflow[:5]))
-        check("10b. Layout: no header overlap, line length <= ~80 ch, no orphan heading words, tap targets >= 44 px, "
+        check("10. No horizontal scroll at 360–2560 px on all pages", not overflow, str(overflow[:5]))
+        check("10b. Layout (360–2560 px): containers centred, stats grid aligned with the hero, no header overlap, line length <= ~80 ch, no orphan heading words, tap targets >= 44 px, "
               "equal card heights, CTA buttons equal + heading <= 2 lines, stats strip centred, who-grid 4+3 centred",
               not layout, "\n       ".join(map(str, layout[:25])))
         check("10c. Every image loads (all pages, all widths)", not broken_img, str(broken_img[:5]))

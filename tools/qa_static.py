@@ -255,10 +255,14 @@ HOURS = "Monday – Saturday, 10 AM – 7 PM (IST)"
 ORDER = [("Delivery", "All over India"), ("Delivery time", "Usually 1–3 days"),
          ("Minimum order", "Minimum order applies – ask on WhatsApp"), ("Payment", "Advance, via UPI / bank transfer"),
          ("Samples", "Paid samples available"), ("Business hours", HOURS)]
-for pg in ("services.html", "contact.html"):
-    blk = re.search(r'<dl class="order-grid">(.*?)</dl>', allt[pg], re.S)
+for pg, want in (("services.html", ORDER), ("contact.html", [r for r in ORDER if r[0] != "Payment"])):
+    blk = re.search(r'<dl class="order-grid[^"]*">(.*?)</dl>', allt[pg], re.S)
     rows = [(text_of(a), text_of(b)) for a, b in re.findall(r"<dt>(.*?)</dt><dd>(.*?)</dd>", blk.group(1))] if blk else []
-    check(f"B5. {pg}: 'Ordering & delivery' block with the 6 facts", rows == ORDER and "Ordering &amp; delivery" in allt[pg], str(rows))
+    check(f"B5. {pg}: 'Ordering & delivery' block with {len(want)} facts" + (" (no Payment)" if len(want) == 5 else ""),
+          rows == want and "Ordering &amp; delivery" in allt[pg], str(rows))
+check("B5b. Payment shown on Services and in the FAQ, not in the About table or on the Contact cards",
+      "<dt>Payment</dt>" in allt["services.html"] and "<dt>Payment</dt>" not in allt["contact.html"]
+      and ">Payment</th>" not in allt["about.html"] and "UPI or bank transfer" in allt["faq.html"])
 contact_main = allt["contact.html"][allt["contact.html"].index("<main"):allt["contact.html"].index("</main>")]
 check("B6. Contact: business hours, city line, form note",
       f"Business hours</dt><dd>{HOURS}</dd>" in contact_main and CONTACT_LOC in contact_main
@@ -296,7 +300,7 @@ ab = allt["about.html"]
 facts_rows = [text_of(x) for x in re.findall(r'<th scope="row">(.*?)</th>', ab)]
 check("B12. About: H1, facts table rows, approach cards",
       "<h1>About K. K. Impex</h1>" in ab
-      and facts_rows == ["Proprietor", "Established", "Business type", "Business hours", "Delivery", "Payment"]
+      and facts_rows == ["Proprietor", "Established", "Business type", "Business hours", "Delivery"]
       and all(f"<h3>{h}</h3>" in ab for h in ("Quality checked", "Organised ready stock", "Straight answers")), str(facts_rows))
 sv = allt["services.html"]
 cards = [text_of(h) for h in re.findall(r"<h3>(.*?)</h3>", section("services.html", "What we do"))]
