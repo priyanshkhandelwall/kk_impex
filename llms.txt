@@ -52,7 +52,7 @@
 
 ### Screws
 
-- [Dry Wall Screws](https://priyanshkhandelwall.github.io/kk_impex/products/dry-wall-screws.html) – Fine and coarse thread
+- [Dry Wall Screws](https://priyanshkhandelwall.github.io/kk_impex/products/dry-wall-screws.html) – Fine and coarse thread, Fine thread: 13, 16, 19, 25, 32, 38, 50, 60, 75 mm
 - [Chip Board Screws](https://priyanshkhandelwall.github.io/kk_impex/products/chip-board-screws.html) – Zinc plated and black finish
 - [Truss Head Screws](https://priyanshkhandelwall.github.io/kk_impex/products/truss-head-screws.html) – 4 mm and 5 mm, Black and zinc finish
 - [Confirmat Screw](https://priyanshkhandelwall.github.io/kk_impex/products/confirmat-screw.html) – 50 mm, Mild steel
@@ -61,19 +61,19 @@
 ### Bolts & Keys
 
 - [Hanger Bolts / Stud](https://priyanshkhandelwall.github.io/kk_impex/products/hanger-bolts-stud.html) – 8 mm hanger bolts in 50, 60, 65, 75 and 90 mm lengths
-- [JCB / Pan Head Allen Bolt](https://priyanshkhandelwall.github.io/kk_impex/products/jcb-pan-head-allen-bolt.html)
-- [Button Head Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/button-head-allen-bolts.html)
-- [Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/allen-bolts.html)
-- [CSK Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/csk-allen-bolts.html)
+- [JCB / Pan Head Allen Bolt](https://priyanshkhandelwall.github.io/kk_impex/products/jcb-pan-head-allen-bolt.html) – 6 x 50 mm, Alloy steel
+- [Button Head Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/button-head-allen-bolts.html) – Supplied against order
+- [Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/allen-bolts.html) – Socket head, 8 x 50 mm, Grade 4.6, black oxide finish
+- [CSK Allen Bolts](https://priyanshkhandelwall.github.io/kk_impex/products/csk-allen-bolts.html) – 6 to 8 mm diameter, 16 to 50 mm long, Alloy steel
 - [Allen Key](https://priyanshkhandelwall.github.io/kk_impex/products/allen-key.html) – 3, 4, 5, 6 and 8 mm
 - [Double Open End Spanner](https://priyanshkhandelwall.github.io/kk_impex/products/double-open-end-spanner.html) – 12 x 13, 14 x 15, 16 x 17, 20 x 22 mm, Carbon steel, 15 degree offset jaws
 - [Full Thread Stud Pin](https://priyanshkhandelwall.github.io/kk_impex/products/full-thread-stud-pin.html) – 6 mm and 8 mm, 25 to 38 mm long, Grade 4.6, yellow zinc
 
 ### D Nuts & Tee Nuts
 
-- [Iron D Nut](https://priyanshkhandelwall.github.io/kk_impex/products/iron-d-nut.html) – M6, M8, M10, M6: 8 to 25 mm long, M8: 10 to 30 mm long
+- [Iron D Nut](https://priyanshkhandelwall.github.io/kk_impex/products/iron-d-nut.html) – M6: 8 to 25 mm long, M8: 10 to 30 mm long, M10: 20, 25 and 30 mm long
 - [Zinc Alloy D-Nut](https://priyanshkhandelwall.github.io/kk_impex/products/zinc-alloy-d-nut.html) – M4 to M10
-- [D Nut Without Collar](https://priyanshkhandelwall.github.io/kk_impex/products/d-nut-without-collar.html)
+- [D Nut Without Collar](https://priyanshkhandelwall.github.io/kk_impex/products/d-nut-without-collar.html) – M8, 14 mm outer diameter, 20 mm long, Mild steel
 - [Tee Nuts](https://priyanshkhandelwall.github.io/kk_impex/products/tee-nuts.html) – M4 to M10
 - [Furniture Barrel Nut](https://priyanshkhandelwall.github.io/kk_impex/products/furniture-barrel-nut.html) – M6, 12 mm long, Yellow zinc
 - [Rivet Nut](https://priyanshkhandelwall.github.io/kk_impex/products/rivet-nut.html) – M8, Flat head, Mild steel
@@ -84,7 +84,7 @@
 ### Hinges, Catchers & Channels
 
 - [Soss Hinge](https://priyanshkhandelwall.github.io/kk_impex/products/soss-hinge.html) – 13x45, 13x60, 16x60, 16x70, 19x95, 25x118 mm
-- [Roller Catcher](https://priyanshkhandelwall.github.io/kk_impex/products/roller-catcher.html) – Zinc and antique finish
+- [Roller Catcher](https://priyanshkhandelwall.github.io/kk_impex/products/roller-catcher.html) – White zinc and brown finish
 - [Push Open Catcher](https://priyanshkhandelwall.github.io/kk_impex/products/push-open-catcher.html)
 - [Under Mount Channel / Quadro Channel](https://priyanshkhandelwall.github.io/kk_impex/products/under-mount-channel-quadro-channel.html)
 - [Telescopic Channels](https://priyanshkhandelwall.github.io/kk_impex/products/telescopic-channels.html)
@@ -95,8 +95,8 @@
 ### Nails, Pins & Tools
 
 - [T Series / 16 Gauge Brad Nails](https://priyanshkhandelwall.github.io/kk_impex/products/t-series-16-gauge-brad-nails.html) – 15 mm to 64 mm
-- [F Nails / Brad Nails 18 Gauge](https://priyanshkhandelwall.github.io/kk_impex/products/f-nails-brad-nails-18-gauge.html) – All sizes
-- [80 Series Staple Pins](https://priyanshkhandelwall.github.io/kk_impex/products/80-series-staple-pins.html)
+- [F Nails / Brad Nails 18 Gauge](https://priyanshkhandelwall.github.io/kk_impex/products/f-nails-brad-nails-18-gauge.html) – 10 mm to 50 mm
+- [80 Series Staple Pins](https://priyanshkhandelwall.github.io/kk_impex/products/80-series-staple-pins.html) – 4 mm to 16 mm, 10,000 pins per box
 - [100 Series U Pins](https://priyanshkhandelwall.github.io/kk_impex/products/100-series-u-pins.html) – 25 mm to 50 mm length
 - [Screw Driver Bits](https://priyanshkhandelwall.github.io/kk_impex/products/screw-driver-bits.html)
 - [1013 Staple Pins](https://priyanshkhandelwall.github.io/kk_impex/products/1013-staple-pins.html) – 10 J series, 5000 pins per box
